@@ -1,0 +1,511 @@
+﻿@model List<PhongKhamDaKhoa.Models.LichHen>
+
+@{
+    ViewData["Title"] = "Lịch hẹn của tôi";
+}
+
+<style>
+    .appointment-page {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .appointment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+        .appointment-header h2 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .appointment-header p {
+            margin: 0;
+            color: #777;
+        }
+
+    .btn-book {
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-weight: 600;
+    }
+
+    .appointment-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e5e5;
+        margin-bottom: 18px;
+        overflow: hidden;
+        transition: 0.2s;
+    }
+
+        .appointment-card:hover {
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+    .appointment-top {
+        padding: 18px 22px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .appointment-code {
+        font-weight: 700;
+        font-size: 16px;
+        color: #0d6efd;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-booked {
+        background-color: #e7f1ff;
+        color: #0d6efd;
+    }
+
+    .status-cancelled {
+        background-color: #f8d7da;
+        color: #842029;
+    }
+
+    .status-waiting {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status-doing {
+        background-color: #cff4fc;
+        color: #055160;
+    }
+
+    .status-completed {
+        background-color: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .status-noshow {
+        background-color: #e2e3e5;
+        color: #41464b;
+    }
+
+    .appointment-body {
+        padding: 22px;
+    }
+
+    .appointment-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.2fr;
+        gap: 20px;
+    }
+
+    .info-box {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .info-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f0f6ff;
+        color: #0d6efd;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .info-label {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 3px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .doctor-name {
+        font-size: 15px;
+    }
+
+    .specialty {
+        color: #666;
+        font-size: 13px;
+    }
+
+    .appointment-footer {
+        padding: 14px 22px;
+        background-color: #fafafa;
+        border-top: 1px solid #eee;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .btn-cancel {
+        border-radius: 7px;
+        padding: 7px 14px;
+    }
+
+    .empty-appointment {
+        background: white;
+        border-radius: 14px;
+        padding: 60px 20px;
+        text-align: center;
+        border: 1px solid #e5e5e5;
+    }
+
+    .empty-icon {
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background-color: #eef5ff;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 35px;
+    }
+
+    .empty-appointment h4 {
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .empty-appointment p {
+        color: #777;
+        margin-bottom: 20px;
+    }
+
+    @@media (max-width: 768px) {
+
+        .appointment-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .appointment-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .appointment-top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+    }
+</style>
+
+
+<div class="appointment-page">
+
+    <!-- HEADER -->
+
+    <div class="appointment-header">
+
+        <div>
+            <h2>Lịch hẹn của tôi</h2>
+
+            <p>
+                Theo dõi và quản lý các lịch khám của bạn
+            </p>
+        </div>
+
+        <a asp-controller="Appointment"
+           asp-action="Create"
+           class="btn btn-primary btn-book">
+
+            <i class="bi bi-calendar-plus"></i>
+            Đặt lịch khám
+
+        </a>
+
+    </div>
+
+
+    <!-- THÔNG BÁO -->
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle"></i>
+            @TempData["ThongBao"]
+        </div>
+    }
+
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle"></i>
+            @TempData["Loi"]
+        </div>
+    }
+
+
+    <!-- KHÔNG CÓ LỊCH -->
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="empty-appointment">
+
+            <div class="empty-icon">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+
+            <h4>Chưa có lịch hẹn</h4>
+
+            <p>
+                Bạn hiện chưa có lịch khám nào.
+                Hãy đặt lịch để được khám tại phòng khám.
+            </p>
+
+            <a asp-controller="Appointment"
+               asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="bi bi-calendar-plus"></i>
+                Đặt lịch khám ngay
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <!-- CÓ LỊCH HẸN -->
+        foreach (var item in Model)
+        {
+            string statusClass = "status-booked";
+
+            string statusText = item.TrangThai ?? "";
+
+            if (item.TrangThai == "DaHuy")
+            {
+                statusClass = "status-cancelled";
+                statusText = "Đã hủy";
+            }
+            else if (item.TrangThai == "ChoKham")
+            {
+                statusClass = "status-waiting";
+                statusText = "Chờ khám";
+            }
+            else if (item.TrangThai == "DangKham")
+            {
+                statusClass = "status-doing";
+                statusText = "Đang khám";
+            }
+            else if (item.TrangThai == "HoanThanh")
+            {
+                statusClass = "status-completed";
+                statusText = "Hoàn thành";
+            }
+            else if (item.TrangThai == "KhongDenKham")
+            {
+                statusClass = "status-noshow";
+                statusText = "Không đến khám";
+            }
+            else if (item.TrangThai == "DaDatLich")
+            {
+                statusClass = "status-booked";
+                statusText = "Đã đặt lịch";
+            }
+
+            <div class="appointment-card">
+
+                <!-- TOP -->
+
+                <div class="appointment-top">
+
+                    <div class="appointment-code">
+                        Lịch hẹn #@item.MaLichHen
+                    </div>
+
+                    <span class="status-badge @statusClass">
+                        @statusText
+                    </span>
+
+                </div>
+
+
+                <!-- BODY -->
+
+                <div class="appointment-body">
+
+                    <div class="appointment-grid">
+
+                        <!-- NGÀY KHÁM -->
+
+                        <div class="info-box">
+
+                            <div class="info-icon">
+                                <i class="bi bi-calendar3"></i>
+                            </div>
+
+                            <div>
+
+                                <div class="info-label">
+                                    Ngày khám
+                                </div>
+
+                                <div class="info-value">
+
+                                    @(item.KhungGio?.NgayKham.ToString("dd/MM/yyyy") ?? "Chưa có")
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- THỜI GIAN -->
+
+                        <div class="info-box">
+
+                            <div class="info-icon">
+                                <i class="bi bi-clock"></i>
+                            </div>
+
+                            <div>
+
+                                <div class="info-label">
+                                    Thời gian
+                                </div>
+
+                                <div class="info-value">
+
+                                    @(item.KhungGio != null
+                                        ? item.KhungGio.GioBatDau.ToString("HH:mm")
+                                          + " - "
+                                          + item.KhungGio.GioKetThuc.ToString("HH:mm")
+                                        : "Chưa có")
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- BÁC SĨ -->
+
+                        <div class="info-box">
+
+                            <div class="info-icon">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+
+                            <div>
+
+                                <div class="info-label">
+                                    Bác sĩ
+                                </div>
+
+                                <div class="info-value doctor-name">
+
+                                    @(item.KhungGio?.BacSi?.HoTen ?? "Chưa có")
+
+                                </div>
+
+                                <div class="specialty">
+
+                                    @(item.KhungGio?.BacSi?.ChuyenKhoa?.TenChuyenKhoa
+                                        ?? "Chưa có chuyên khoa")
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FOOTER -->
+               
+                @{
+                    bool duocPhepHuy = false;
+                    bool khongDu24Gio = false;
+
+                    if (
+                        item.KhungGio != null &&
+                        (
+                            item.TrangThai == "DaDatLich" ||
+                            item.TrangThai == "ChoKham"
+                        )
+                    )
+                    {
+                        var thoiGianKham =
+                            item.KhungGio.NgayKham.ToDateTime(
+                                item.KhungGio.GioBatDau
+                            );
+
+                        var thoiGianConLai =
+                            thoiGianKham - DateTime.Now;
+
+                        // Chỉ được hủy khi còn ÍT NHẤT 24 giờ
+                        duocPhepHuy =
+                            thoiGianConLai >=
+                            TimeSpan.FromHours(24);
+                    }
+                }
+
+                @if (duocPhepHuy)
+                {
+                    <div class="appointment-footer">
+
+                        <form asp-controller="Appointment"
+                              asp-action="Cancel"
+                              method="post"
+                              onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch hẹn này không?');">
+
+                            <input type="hidden"
+                                   name="maLichHen"
+                                   value="@item.MaLichHen" />
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger btn-sm btn-cancel">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                Hủy lịch
+
+                            </button>
+
+                        </form>
+
+                    </div>
+                }
+
+                else if (khongDu24Gio)
+                {
+                    <div class="appointment-footer">
+
+                        <div class="text-muted small">
+                            <i class="bi bi-info-circle"></i>
+                            Không thể hủy lịch trong vòng 24 giờ trước giờ khám.
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+    }
+
+</div>

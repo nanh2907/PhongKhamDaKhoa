@@ -1,0 +1,2469 @@
+﻿@{
+    ViewData["Title"] = "Đặt lịch khám";
+}
+
+<div class="page-header mb-4">
+    <h2>
+        <i class="bi bi-calendar-event text-primary"></i>
+        Đặt lịch khám
+    </h2>
+
+    <p class="text-muted mb-0">
+        Chọn chuyên khoa, bác sĩ, ngày và khung giờ bên dưới để đặt lịch.
+    </p>
+</div>
+
+
+@if (TempData["Loi"] != null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>@TempData["Loi"]</span>
+    </div>
+}
+
+
+<style>
+
+    /* =========================================================
+               DANH SÁCH DỮ LIỆU CHUNG
+               - CUỘN DỌC
+               - KHÔNG CUỘN NGANG
+               ========================================================= */
+
+    .scroll-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        max-height: 280px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0.25rem 0.5rem 0.5rem 0.25rem;
+        scrollbar-width: thin;
+    }
+
+
+        /* =========================================================
+               THANH CUỘN DỌC
+               ========================================================= */
+
+        .scroll-row::-webkit-scrollbar,
+        #timeslot-list::-webkit-scrollbar {
+            width: 7px;
+        }
+
+
+        .scroll-row::-webkit-scrollbar-thumb,
+        #timeslot-list::-webkit-scrollbar-thumb {
+            background: #cfcfcf;
+            border-radius: 8px;
+        }
+
+
+        .scroll-row::-webkit-scrollbar-track,
+        #timeslot-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+
+    /* =========================================================
+               TỪNG DÒNG DỮ LIỆU
+               ========================================================= */
+
+    .scroll-item {
+        width: 100%;
+        min-width: 0;
+        flex: 0 0 auto;
+    }
+
+
+        .scroll-item .btn {
+            width: 100%;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            white-space: normal;
+            padding: 0.75rem 1rem;
+            border-radius: 0.65rem;
+            transition: all 0.15s ease;
+        }
+
+
+            .scroll-item .btn:hover {
+                transform: translateY(-1px);
+            }
+
+
+            .scroll-item .btn.active {
+                font-weight: 600;
+            }
+
+
+    /* =========================================================
+               KHUNG GIỜ CHÍNH
+
+               - 1 CỘT
+               - CUỘN DỌC
+               - KHÔNG CUỘN NGANG
+               - KHÔNG HIỂN THỊ SỐ SLOT
+               ========================================================= */
+
+    #timeslot-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        max-height: 320px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0.25rem 0.5rem 0.5rem 0.25rem;
+        scrollbar-width: thin;
+    }
+
+
+        #timeslot-list .scroll-item {
+            width: 100%;
+            min-width: 0;
+            flex: 0 0 auto;
+        }
+
+
+            #timeslot-list .scroll-item .btn {
+                width: 100%;
+                min-height: 58px;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.85rem 1rem;
+                border-radius: 0.75rem;
+                text-align: left;
+            }
+
+
+                #timeslot-list .scroll-item .btn.active {
+                    font-weight: 600;
+                }
+
+
+    /* =========================================================
+               KHUNG GIỜ GỢI Ý
+
+               - HIỂN THỊ TOÀN BỘ
+               - KHÔNG THANH CUỘN
+               - KHÔNG CUỘN NGANG
+               ========================================================= */
+
+    #suggest-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        overflow: visible;
+        width: 100%;
+    }
+
+
+    .suggest-item {
+        width: 100%;
+    }
+
+
+    .suggest-btn {
+        width: 100%;
+        min-height: 88px;
+        border-radius: 0.75rem;
+        transition: all 0.2s ease;
+    }
+
+
+        .suggest-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+        }
+
+
+    /* =========================================================
+               KHUNG GIỜ BAN ĐẦU
+               ========================================================= */
+
+    #suggest-original {
+        border-radius: 0.75rem;
+        background-color: #f8f9fa;
+    }
+
+
+    /* =========================================================
+               MOBILE
+               ========================================================= */
+
+    @@media (max-width: 576px) {
+
+        .scroll-row {
+            max-height: 240px;
+        }
+
+        #timeslot-list {
+            max-height: 280px;
+        }
+
+        .suggest-btn {
+            min-height: 100px;
+        }
+    }
+
+</style>
+
+
+<div id="booking-app">
+
+
+    <!-- =====================================================
+         BƯỚC 1: CHUYÊN KHOA
+         ===================================================== -->
+
+    <div class="card mb-3" id="step-specialty">
+
+        <div class="card-body p-4">
+
+            <label class="form-label fw-semibold">
+
+                <i class="bi bi-hospital"></i>
+
+                1. Chọn chuyên khoa
+
+            </label>
+
+
+            <div id="specialty-list"
+                 class="scroll-row mt-2">
+
+                <div class="text-muted">
+
+                    <i class="bi bi-hourglass-split"></i>
+
+                    Đang tải...
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         BƯỚC 2: BÁC SĨ
+         ===================================================== -->
+
+    <div class="card mb-3 d-none"
+         id="step-doctor">
+
+        <div class="card-body p-4">
+
+            <label class="form-label fw-semibold">
+
+                <i class="bi bi-person-badge"></i>
+
+                2. Chọn bác sĩ
+
+            </label>
+
+
+            <div id="doctor-list"
+                 class="scroll-row mt-2">
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         BƯỚC 3: NGÀY KHÁM
+         ===================================================== -->
+
+    <div class="card mb-3 d-none"
+         id="step-date">
+
+        <div class="card-body p-4">
+
+            <label class="form-label fw-semibold">
+
+                <i class="bi bi-calendar3"></i>
+
+                3. Chọn ngày khám
+
+            </label>
+
+
+            <p class="text-muted small mb-2">
+
+                Chỉ hiển thị các ngày làm việc
+                (Thứ 2 - Thứ 6),
+                bắt đầu từ ngày mai.
+
+            </p>
+
+
+            <div id="date-list"
+                 class="scroll-row mt-2">
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         BƯỚC 4: KHUNG GIỜ
+
+- DỮ LIỆU 1 CỘT
+         - CUỘN DỌC
+         - KHÔNG HIỂN THỊ SLOT
+         ===================================================== -->
+
+    <div class="card mb-3 d-none"
+         id="step-timeslot">
+
+        <div class="card-body p-4">
+
+            <label class="form-label fw-semibold">
+
+                <i class="bi bi-clock"></i>
+
+                4. Chọn khung giờ
+
+            </label>
+
+
+            <div id="timeslot-list"
+                 class="mt-2">
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         BƯỚC 5A: XÁC NHẬN
+         ===================================================== -->
+
+    <div class="card mb-3 d-none"
+         id="step-confirm">
+
+        <div class="card-body p-4">
+
+            <label class="form-label fw-semibold">
+
+                <i class="bi bi-check2-circle"></i>
+
+                Xác nhận đặt lịch
+
+            </label>
+
+
+            <div id="confirm-detail"
+                 class="mb-3">
+            </div>
+
+
+            <button id="btn-confirm-booking"
+                    type="button"
+                    class="btn btn-primary btn-lg px-4">
+
+                <i class="bi bi-check2-circle"></i>
+
+                Xác nhận đặt lịch
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         BƯỚC 5B: GỢI Ý KHUNG GIỜ
+         ===================================================== -->
+
+    <div class="card mb-3 d-none"
+         id="step-suggest">
+
+        <div class="card-body p-4">
+
+
+            <!-- =================================================
+                 THÔNG BÁO
+
+KHÔNG HIỂN THỊ NGƯỠNG %
+                 ================================================= -->
+
+            <div class="alert alert-warning mb-4">
+
+                <div class="d-flex align-items-start gap-2">
+
+                    <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+
+
+                    <div>
+
+                        <div class="fw-semibold">
+
+                            Khung giờ đang có lượng đặt lịch cao
+
+                        </div>
+
+
+                        <div class="small mt-1">
+
+                            Bạn có thể tiếp tục với khung giờ
+                            ban đầu hoặc chọn một khung giờ
+                            được đề xuất bên dưới.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 KHUNG GIỜ BAN ĐẦU
+                 ================================================= -->
+
+            <div class="mb-4">
+
+
+                <div class="fw-semibold mb-2">
+
+                    Khung giờ bạn đã chọn
+
+                </div>
+
+
+                <div id="suggest-original"
+                     class="border rounded p-3 bg-light">
+                </div>
+
+
+                <button type="button"
+                        id="btn-continue-original"
+                        class="btn btn-primary mt-3">
+
+                    <i class="bi bi-check-circle me-1"></i>
+
+                    Tiếp tục với khung giờ này
+
+                </button>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 KHUNG GIỜ ĐỀ XUẤT
+
+KHÔNG THANH CUỘN
+                 HIỂN THỊ TOÀN BỘ
+                 ================================================= -->
+
+            <div>
+
+
+                <div class="fw-semibold mb-3">
+
+                    Khung giờ được đề xuất
+
+                </div>
+
+
+                <div id="suggest-list">
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         KẾT QUẢ
+         ===================================================== -->
+
+    <div id="booking-result"
+         class="alert d-none mt-3">
+    </div>
+
+
+</div>
+
+
+
+@section Scripts {
+
+    <script>
+
+        (function() {
+
+
+            /* =====================================================
+               STATE
+               ===================================================== */
+
+            const state = {
+
+                maChuyenKhoa: null,
+
+                maBacSi: null,
+
+                ngay: null,
+
+                maKhungGio: null,
+
+                dangXuLy: false,
+
+                /* -----------------------------------------------
+                   Lưu thông tin khung giờ ban đầu
+                   ----------------------------------------------- */
+
+                originalSlot: null
+            };
+
+
+
+            /* =====================================================
+               ELEMENT
+               ===================================================== */
+
+            const el = {
+
+                specialtyList:
+                    document.getElementById(
+                        'specialty-list'
+                    ),
+
+                doctorStep:
+                    document.getElementById(
+                        'step-doctor'
+                    ),
+
+                doctorList:
+                    document.getElementById(
+                        'doctor-list'
+                    ),
+
+                dateStep:
+                    document.getElementById(
+                        'step-date'
+                    ),
+
+                dateList:
+                    document.getElementById(
+                        'date-list'
+                    ),
+
+                timeslotStep:
+                    document.getElementById(
+                        'step-timeslot'
+                    ),
+
+                timeslotList:
+                    document.getElementById(
+                        'timeslot-list'
+                    ),
+
+                confirmStep:
+                    document.getElementById(
+                        'step-confirm'
+                    ),
+
+                confirmDetail:
+                    document.getElementById(
+                        'confirm-detail'
+                    ),
+
+                confirmBtn:
+                    document.getElementById(
+                        'btn-confirm-booking'
+                    ),
+
+                suggestStep:
+                    document.getElementById(
+                        'step-suggest'
+                    ),
+
+                suggestList:
+                    document.getElementById(
+                        'suggest-list'
+                    ),
+
+                suggestOriginal:
+                    document.getElementById(
+                        'suggest-original'
+                    ),
+
+                continueOriginalBtn:
+                    document.getElementById(
+                        'btn-continue-original'
+                    ),
+
+                result:
+                    document.getElementById(
+                        'booking-result'
+                    )
+            };
+
+
+
+            /* =====================================================
+               HIỂN THỊ KẾT QUẢ
+               ===================================================== */
+
+            function showResult(
+                msg,
+                isError
+            ) {
+
+                el.result.textContent = msg;
+
+                el.result.className =
+                    'alert mt-3 ' +
+                    (
+                        isError
+                            ? 'alert-danger'
+                            : 'alert-success'
+                    );
+
+                el.result.classList.remove(
+                    'd-none'
+                );
+            }
+
+
+
+            function clearResult() {
+
+                el.result.classList.add(
+                    'd-none'
+                );
+
+                el.result.textContent = '';
+            }
+
+
+
+            /* =====================================================
+               SHOW / HIDE
+               ===================================================== */
+
+            function hide(elm) {
+
+                if (elm) {
+
+                    elm.classList.add(
+                        'd-none'
+                    );
+                }
+            }
+
+
+            function show(elm) {
+
+                if (elm) {
+
+                    elm.classList.remove(
+                        'd-none'
+                    );
+                }
+            }
+
+
+
+            /* =====================================================
+               FORMAT NGÀY
+               ===================================================== */
+
+            function formatNgay(iso) {
+
+                if (!iso) {
+                    return '';
+                }
+
+                const parts =
+                    String(iso).split('-');
+
+                if (parts.length !== 3) {
+                    return iso;
+                }
+
+                const y = parts[0];
+                const m = parts[1];
+                const d = parts[2];
+
+                return d + '/' + m + '/' + y;
+            }
+
+
+
+            const thuMap = [
+
+                'Chủ nhật',
+
+                'Thứ 2',
+
+                'Thứ 3',
+
+                'Thứ 4',
+
+                'Thứ 5',
+
+                'Thứ 6',
+
+                'Thứ 7'
+
+            ];
+
+
+
+            function formatThu(iso) {
+
+                if (!iso) {
+                    return '';
+                }
+
+                const date =
+                    new Date(
+                        iso + 'T00:00:00'
+                    );
+
+                return thuMap[
+                    date.getDay()
+                ];
+            }
+
+
+
+            /* =====================================================
+               API GET
+               ===================================================== */
+
+            async function apiGet(url) {
+
+                const res =
+                    await fetch(url);
+
+
+                if (!res.ok) {
+
+                    throw new Error(
+                        'Lỗi tải dữ liệu: ' +
+                        res.status
+                    );
+                }
+
+
+                return res.json();
+            }
+
+
+
+            /* =====================================================
+               TẠO BUTTON DỮ LIỆU
+               ===================================================== */
+
+            function makeScrollBtn(
+                text,
+                btnClass,
+                id
+            ) {
+
+                const wrap =
+                    document.createElement(
+                        'div'
+                    );
+
+                wrap.className =
+                    'scroll-item';
+
+
+                const btn =
+                    document.createElement(
+                        'button'
+                    );
+
+                btn.type = 'button';
+
+                btn.className =
+                    'btn ' +
+                    btnClass +
+                    ' w-100';
+
+                btn.dataset.id = id;
+
+                btn.innerHTML = text;
+
+
+                wrap.appendChild(btn);
+
+
+                return {
+
+                    wrap: wrap,
+
+                    btn: btn
+
+                };
+            }
+
+
+
+            /* =====================================================
+               SET ACTIVE
+               ===================================================== */
+
+            function setActive(
+                container,
+                activeBtn
+            ) {
+
+                if (!container) {
+                    return;
+                }
+
+
+                container
+                    .querySelectorAll(
+                        'button'
+                    )
+                    .forEach(
+                        function(b) {
+
+                            b.classList.remove(
+                                'active'
+                            );
+
+                        }
+                    );
+
+
+                activeBtn.classList.add(
+                    'active'
+                );
+            }
+
+
+
+            /* =====================================================
+               LOAD CHUYÊN KHOA
+               ===================================================== */
+
+            async function loadSpecialties() {
+
+                try {
+
+                    const data =
+                        await apiGet(
+                            '/api/appointment/chuyen-khoa'
+                        );
+
+
+                    el.specialtyList.innerHTML =
+                        '';
+
+
+                    if (!data ||
+                        data.length === 0) {
+
+                        el.specialtyList.innerHTML =
+                            '<p class="text-muted mb-0">' +
+                            'Hiện chưa có chuyên khoa.' +
+                            '</p>';
+
+                        return;
+                    }
+
+
+                    data.forEach(
+                        function(s) {
+
+                            const {
+                                wrap,
+                                btn
+                            } =
+                                makeScrollBtn(
+
+                                    s.tenChuyenKhoa,
+
+                                    'btn-outline-primary',
+
+                                    s.maChuyenKhoa
+                                );
+
+
+                            btn.addEventListener(
+                                'click',
+                                function() {
+
+                                    setActive(
+                                        el.specialtyList,
+                                        btn
+                                    );
+
+
+                                    state.maChuyenKhoa =
+                                        s.maChuyenKhoa;
+
+                                    state.maBacSi =
+                                        null;
+
+                                    state.ngay =
+                                        null;
+
+                                    state.maKhungGio =
+                                        null;
+
+                                    state.originalSlot =
+                                        null;
+
+
+                                    hide(
+                                        el.dateStep
+                                    );
+
+                                    hide(
+                                        el.timeslotStep
+                                    );
+
+                                    hide(
+                                        el.confirmStep
+                                    );
+
+                                    hide(
+                                        el.suggestStep
+                                    );
+
+
+                                    clearResult();
+
+
+                                    loadDoctors(
+                                        s.maChuyenKhoa
+                                    );
+
+                                }
+                            );
+
+
+                            el.specialtyList
+                                .appendChild(
+                                    wrap
+                                );
+
+                        }
+                    );
+
+                }
+                catch (err) {
+
+                    el.specialtyList.innerHTML =
+                        '<p class="text-danger mb-0">' +
+                        'Không thể tải danh sách chuyên khoa.' +
+                        '</p>';
+
+                    console.error(err);
+                }
+            }
+
+
+
+            /* =====================================================
+               LOAD BÁC SĨ
+               ===================================================== */
+
+            async function loadDoctors(
+                maChuyenKhoa
+            ) {
+
+                show(
+                    el.doctorStep
+                );
+
+
+                try {
+
+                    const data =
+                        await apiGet(
+                            '/api/appointment/bac-si?maChuyenKhoa=' +
+                            maChuyenKhoa
+                        );
+
+
+                    el.doctorList.innerHTML =
+                        '';
+
+
+                    if (!data ||
+                        data.length === 0) {
+
+                        el.doctorList.innerHTML =
+                            '<p class="text-muted mb-0">' +
+                            'Chuyên khoa này hiện chưa có bác sĩ.' +
+                            '</p>';
+
+                        return;
+                    }
+
+
+                    data.forEach(
+                        function(d) {
+
+                            const {
+                                wrap,
+                                btn
+                            } =
+                                makeScrollBtn(
+
+                                    d.hoTen,
+
+                                    'btn-outline-secondary',
+
+                                    d.maBacSi
+                                );
+
+
+                            btn.addEventListener(
+                                'click',
+                                function() {
+
+                                    setActive(
+                                        el.doctorList,
+                                        btn
+                                    );
+
+
+                                    state.maBacSi =
+                                        d.maBacSi;
+
+                                    state.ngay =
+                                        null;
+
+                                    state.maKhungGio =
+                                        null;
+
+                                    state.originalSlot =
+                                        null;
+
+
+                                    hide(
+                                        el.timeslotStep
+                                    );
+
+                                    hide(
+                                        el.confirmStep
+                                    );
+
+                                    hide(
+                                        el.suggestStep
+                                    );
+
+
+                                    clearResult();
+
+
+                                    loadDates(
+                                        d.maBacSi
+                                    );
+
+                                }
+                            );
+
+
+                            el.doctorList
+                                .appendChild(
+                                    wrap
+                                );
+
+                        }
+                    );
+
+                }
+                catch (err) {
+
+                    el.doctorList.innerHTML =
+                        '<p class="text-danger mb-0">' +
+                        'Không thể tải danh sách bác sĩ.' +
+                        '</p>';
+
+                    console.error(err);
+                }
+            }
+
+
+
+            /* =====================================================
+               LOAD NGÀY KHÁM
+               ===================================================== */
+
+            async function loadDates(
+                maBacSi
+            ) {
+
+                show(
+                    el.dateStep
+                );
+
+
+                try {
+
+                    const dates =
+                        await apiGet(
+                            '/api/appointment/ngay-kham?maBacSi=' +
+                            maBacSi
+                        );
+
+
+                    el.dateList.innerHTML =
+                        '';
+
+
+                    if (!dates ||
+                        dates.length === 0) {
+
+                        el.dateList.innerHTML =
+                            '<p class="text-muted mb-0">' +
+                            'Bác sĩ hiện chưa có lịch khám sắp tới.' +
+                            '</p>';
+
+                        return;
+                    }
+
+
+                    // =====================================================
+                    // LỌC NGÀY KHÁM
+                    //
+                    // - Không hiển thị hôm nay
+                    // - Bắt đầu từ ngày mai
+                    // - Chỉ lấy 7 ngày tiếp theo
+                    // - Không hiển thị thứ 7
+                    // - Không hiển thị chủ nhật
+                    // =====================================================
+
+                    const today =
+                        new Date();
+
+                    today.setHours(
+                        0, 0, 0, 0
+                    );
+
+
+                    const tomorrow =
+                        new Date(today);
+
+                    tomorrow.setDate(
+                        tomorrow.getDate() + 1
+                    );
+
+
+                    const endDate =
+                        new Date(tomorrow);
+
+                    endDate.setDate(
+                        endDate.getDate() + 6
+                    );
+
+
+                    const filteredDates =
+                        dates.filter(
+                            function(iso) {
+
+                                const date =
+                                    new Date(iso);
+
+                                date.setHours(
+                                    0, 0, 0, 0
+                                );
+
+
+                                // Không lấy hôm nay
+                                if (
+                                    date <= today
+                                ) {
+                                    return false;
+                                }
+
+
+                                // Chỉ lấy trong 7 ngày
+                                // tính từ ngày mai
+                                if (
+                                    date > endDate
+                                ) {
+                                    return false;
+                                }
+
+
+                                // 0 = Chủ nhật
+                                // 6 = Thứ 7
+                                const dayOfWeek =
+                                    date.getDay();
+
+                                if (
+                                    dayOfWeek === 0 ||
+                                    dayOfWeek === 6
+                                ) {
+                                    return false;
+                                }
+
+
+                                return true;
+                            }
+                        );
+
+
+                    // =====================================================
+                    // KHÔNG CÓ NGÀY PHÙ HỢP
+                    // =====================================================
+
+                    if (
+                        filteredDates.length === 0
+                    ) {
+
+                        el.dateList.innerHTML =
+                            '<p class="text-muted mb-0">' +
+                            'Bác sĩ hiện chưa có lịch khám trong 7 ngày tới.' +
+                            '</p>';
+
+                        return;
+                    }
+
+
+                    // =====================================================
+                    // HIỂN THỊ NGÀY
+                    // =====================================================
+
+                    filteredDates.forEach(
+                        function(iso) {
+
+                            const {
+                                wrap,
+                                btn
+                            } =
+                                makeScrollBtn(
+
+                                    formatThu(iso) +
+                                    '<br>' +
+                                    formatNgay(iso),
+
+                                    'btn-outline-info',
+
+                                    iso
+                                );
+
+
+                            btn.addEventListener(
+                                'click',
+                                function() {
+
+                                    setActive(
+                                        el.dateList,
+                                        btn
+                                    );
+
+
+                                    state.ngay =
+                                        iso;
+
+                                    state.maKhungGio =
+                                        null;
+
+                                    state.originalSlot =
+                                        null;
+
+
+                                    hide(
+                                        el.confirmStep
+                                    );
+
+                                    hide(
+                                        el.suggestStep
+                                    );
+
+
+                                    clearResult();
+
+
+                                    // =================================================
+                                    // GIỮ NGUYÊN LOGIC KHUNG GIỜ
+                                    // Chỉ tải khung giờ của ngày vừa chọn
+                                    // =================================================
+
+                                    loadTimeSlots(
+                                        state.maBacSi,
+                                        iso
+                                    );
+
+                                }
+                            );
+
+
+                            el.dateList
+                                .appendChild(
+                                    wrap
+                                );
+
+                        }
+                    );
+
+                }
+                catch (err) {
+
+                    el.dateList.innerHTML =
+                        '<p class="text-danger mb-0">' +
+                        'Không thể tải ngày khám.' +
+                        '</p>';
+
+                    console.error(err);
+                }
+            }
+
+
+
+            /* =====================================================
+               LOAD KHUNG GIỜ CHÍNH
+
+               - 1 CỘT
+               - CUỘN DỌC
+               - KHÔNG HIỂN THỊ SLOT
+               ===================================================== */
+
+            async function loadTimeSlots(
+                maBacSi,
+                ngay
+            ) {
+
+                show(
+                    el.timeslotStep
+                );
+
+
+                hide(
+                    el.confirmStep
+                );
+
+                hide(
+                    el.suggestStep
+                );
+
+
+                try {
+
+                    const data =
+                        await apiGet(
+                            '/api/appointment/khung-gio?maBacSi=' +
+                            maBacSi +
+                            '&ngay=' +
+                            ngay
+                        );
+
+
+                    el.timeslotList.innerHTML =
+                        '';
+
+
+                    if (!data ||
+                        data.length === 0) {
+
+                        el.timeslotList.innerHTML =
+                            '<p class="text-muted mb-0">' +
+                            'Ngày này chưa có khung giờ.' +
+                            '</p>';
+
+                        return;
+                    }
+
+
+                    data.forEach(
+                        function(t) {
+
+                            const {
+                                wrap,
+                                btn
+                            } =
+                                makeScrollBtn(
+
+                                    '<i class="bi bi-clock me-2"></i>' +
+                                    t.gioBatDau +
+                                    ' - ' +
+                                    t.gioKetThuc,
+
+                                    'btn-outline-success',
+
+                                    t.maKhungGio
+                                );
+
+
+                            btn.addEventListener(
+                                'click',
+                                function() {
+
+                                    setActive(
+                                        el.timeslotList,
+                                        btn
+                                    );
+
+
+                                    state.maKhungGio =
+                                        t.maKhungGio;
+
+
+                                    clearResult();
+
+
+                                    checkTimeSlotStatus(
+                                        t.maKhungGio
+                                    );
+
+                                }
+                            );
+
+
+                            el.timeslotList
+                                .appendChild(
+                                    wrap
+                                );
+
+                        }
+                    );
+
+                }
+                catch (err) {
+
+                    el.timeslotList.innerHTML =
+                        '<p class="text-danger mb-0">' +
+                        'Không thể tải khung giờ.' +
+                        '</p>';
+
+                    console.error(err);
+                }
+            }
+
+
+
+            /* =====================================================
+               KIỂM TRA KHUNG GIỜ
+
+               1. Còn chỗ + chưa đạt ngưỡng
+                  → Xác nhận
+
+               2. Đạt ngưỡng nhưng chưa đầy
+                  → Gợi ý + khung giờ ban đầu
+
+               3. Đã đầy
+                  → Gợi ý thay thế
+               ===================================================== */
+
+            async function checkTimeSlotStatus(
+                maKhungGio
+            ) {
+
+                try {
+
+                    const data =
+                        await apiGet(
+                            '/api/appointment/kiem-tra/' +
+                            maKhungGio
+                        );
+
+
+                    /* =================================================
+                       1. CÒN CHỖ + CHƯA ĐẠT NGƯỠNG
+                       ================================================= */
+
+                    if (
+                        data.success &&
+                        !data.needSuggestion
+                    ) {
+
+                        hide(
+                            el.suggestStep
+                        );
+
+
+                        show(
+                            el.confirmStep
+                        );
+
+
+                        renderConfirmDetail(
+                            data
+                        );
+
+
+                        return;
+                    }
+
+
+
+                    /* =================================================
+                       2. ĐẠT NGƯỠNG NHƯNG VẪN CÒN SLOT
+
+                       → KHÔNG CHẶN ĐẶT
+                       → HIỂN THỊ KHUNG GIỜ BAN ĐẦU
+                       → HIỂN THỊ GỢI Ý
+                       ================================================= */
+
+                    if (
+                        data.success &&
+                        data.needSuggestion &&
+                        !data.isFull
+                    ) {
+
+                        hide(
+                            el.confirmStep
+                        );
+
+
+                        show(
+                            el.suggestStep
+                        );
+
+
+                        /* -----------------------------------------
+                           LƯU KHUNG GIỜ BAN ĐẦU
+                           ----------------------------------------- */
+
+                        state.maKhungGio =
+                            data.maKhungGio;
+
+
+                        state.originalSlot = {
+
+                            maKhungGio:
+                                data.maKhungGio,
+
+                            maBacSi:
+                                data.maBacSi,
+
+                            tenBacSi:
+                                data.tenBacSi,
+
+                            tenChuyenKhoa:
+                                data.tenChuyenKhoa,
+
+                            ngayKham:
+                                data.ngayKham,
+
+                            gioBatDau:
+                                data.gioBatDau,
+
+                            gioKetThuc:
+                                data.gioKetThuc
+
+                        };
+
+
+                        /* -----------------------------------------
+                           HIỂN THỊ KHUNG GIỜ BAN ĐẦU
+                           ----------------------------------------- */
+
+                        renderOriginalSlot(
+                            data
+                        );
+
+
+                        /* -----------------------------------------
+                           HIỂN THỊ TOÀN BỘ GỢI Ý
+                           ----------------------------------------- */
+
+                        renderSuggestions(
+                            data.suggestions || []
+                        );
+
+
+                        return;
+                    }
+
+
+
+                    /* =================================================
+                       3. KHUNG GIỜ ĐÃ ĐẦY
+
+                       → KHÔNG THỂ TIẾP TỤC KHUNG GIỜ NÀY
+                       → CHỈ HIỂN THỊ KHUNG GIỜ THAY THẾ
+                       ================================================= */
+
+                    if (
+                        data.isFull
+                    ) {
+
+                        hide(
+                            el.confirmStep
+                        );
+
+
+                        show(
+                            el.suggestStep
+                        );
+
+
+                        state.originalSlot = {
+
+                            maKhungGio:
+                                data.maKhungGio,
+
+                            maBacSi:
+                                data.maBacSi,
+
+                            tenBacSi:
+                                data.tenBacSi,
+
+                            tenChuyenKhoa:
+                                data.tenChuyenKhoa,
+
+                            ngayKham:
+                                data.ngayKham,
+
+                            gioBatDau:
+                                data.gioBatDau,
+
+                            gioKetThuc:
+                                data.gioKetThuc
+
+                        };
+
+
+                        renderOriginalSlot(
+                            data
+                        );
+
+
+                        renderSuggestions(
+                            data.suggestions || []
+                        );
+
+
+                        return;
+                    }
+
+
+
+                    /* =================================================
+                       4. LỖI
+                       ================================================= */
+
+                    hide(
+                        el.suggestStep
+                    );
+
+
+                    hide(
+                        el.confirmStep
+                    );
+
+
+                    alert(
+                        data.message ||
+                        'Không thể kiểm tra khung giờ.'
+                    );
+
+                }
+                catch (err) {
+
+                    console.error(err);
+
+
+                    hide(
+                        el.suggestStep
+                    );
+
+
+                    hide(
+                        el.confirmStep
+                    );
+
+
+                    showResult(
+                        'Không thể kết nối máy chủ. Vui lòng thử lại.',
+                        true
+                    );
+                }
+            }
+
+
+
+            /* =====================================================
+               HIỂN THỊ KHUNG GIỜ BAN ĐẦU
+               ===================================================== */
+
+            function renderOriginalSlot(
+                data
+            ) {
+
+                if (!el.suggestOriginal) {
+                    return;
+                }
+
+
+                el.suggestOriginal.innerHTML = `
+
+                            <div class="d-flex
+                                        justify-content-between
+                                        align-items-center
+                                        gap-3">
+
+                                <div>
+
+                                    <div class="fw-semibold">
+
+                                        <i class="bi bi-clock me-2"></i>
+
+                                        ${data.gioBatDau}
+                                        -
+                                        ${data.gioKetThuc}
+
+                                    </div>
+
+
+                                    <div class="small text-muted mt-2">
+
+                                        <i class="bi bi-person-badge me-2"></i>
+
+                                        ${data.tenBacSi}
+
+                                    </div>
+
+
+                                    <div class="small text-muted mt-1">
+
+                                        <i class="bi bi-hospital me-2"></i>
+
+                                        ${data.tenChuyenKhoa}
+
+                                    </div>
+
+
+                                    <div class="small text-muted mt-1">
+
+                                        <i class="bi bi-calendar3 me-2"></i>
+
+                                        ${formatNgay(
+                    data.ngayKham
+                )}
+
+                                    </div>
+
+                                </div>
+
+
+                                <span class="badge bg-warning text-dark">
+
+                                    Khung giờ ban đầu
+
+                                </span>
+
+                            </div>
+
+                        `;
+            }
+
+
+
+            /* =====================================================
+               CHI TIẾT XÁC NHẬN
+               ===================================================== */
+
+            function renderConfirmDetail(
+                data
+            ) {
+
+                el.confirmDetail.innerHTML =
+
+                    '<div class="border rounded p-3 bg-light">' +
+
+                    '<div class="mb-2">' +
+
+                    '<i class="bi bi-hospital me-2"></i>' +
+
+                    '<strong>Chuyên khoa:</strong> ' +
+
+                    data.tenChuyenKhoa +
+
+                    '</div>' +
+
+
+                    '<div class="mb-2">' +
+
+                    '<i class="bi bi-person-badge me-2"></i>' +
+
+                    '<strong>Bác sĩ:</strong> ' +
+
+                    data.tenBacSi +
+
+                    '</div>' +
+
+
+                    '<div class="mb-2">' +
+
+                    '<i class="bi bi-calendar3 me-2"></i>' +
+
+                    '<strong>Ngày khám:</strong> ' +
+
+                    formatNgay(
+                        data.ngayKham
+                    ) +
+
+                    '</div>' +
+
+
+                    '<div>' +
+
+                    '<i class="bi bi-clock me-2"></i>' +
+
+                    '<strong>Giờ khám:</strong> ' +
+
+                    data.gioBatDau +
+
+                    ' - ' +
+
+                    data.gioKetThuc +
+
+                    '</div>' +
+
+                    '</div>';
+            }
+
+
+
+            /* =====================================================
+               KHUNG GIỜ ĐỀ XUẤT
+
+               - HIỂN THỊ TOÀN BỘ
+               - KHÔNG THANH CUỘN
+               - TỶ LỆ LẤP ĐẦY THẤP → CAO
+               - KHÔNG HIỂN THỊ TỶ LỆ
+               - KHÔNG HIỂN THỊ NGƯỠNG
+               - HIỂN THỊ SLOT CÒN TRỐNG
+               ===================================================== */
+
+            function renderSuggestions(
+                suggestions
+            ) {
+
+                el.suggestList.innerHTML =
+                    '';
+
+
+                if (
+                    !suggestions ||
+                    suggestions.length === 0
+                ) {
+
+                    el.suggestList.innerHTML =
+
+                        '<div class="text-muted">' +
+
+                        '<i class="bi bi-info-circle me-2"></i>' +
+
+                        'Hiện không còn khung giờ trống phù hợp. ' +
+
+                        'Vui lòng chọn ngày hoặc bác sĩ khác.' +
+
+                        '</div>';
+
+                    return;
+                }
+
+
+
+                /* =================================================
+                   SẮP XẾP TỶ LỆ LẤP ĐẦY THẤP → CAO
+
+                   Backend đã OrderBy,
+                   nhưng sort lại ở đây để đảm bảo giao diện.
+                   ================================================= */
+
+                const sortedSuggestions =
+
+                    suggestions
+                        .slice()
+                        .sort(
+                            function(a, b) {
+
+                                const tyLeA =
+                                    Number(
+                                        a.tyLeLapDay ?? 0
+                                    );
+
+
+                                const tyLeB =
+                                    Number(
+                                        b.tyLeLapDay ?? 0
+                                    );
+
+
+                                if (
+                                    tyLeA !==
+                                    tyLeB
+                                ) {
+
+                                    return (
+                                        tyLeA -
+                                        tyLeB
+                                    );
+                                }
+
+
+                                /* Nếu bằng tỷ lệ
+                                   → ngày trước */
+
+                                const ngayA =
+                                    String(
+                                        a.ngayKham || ''
+                                    );
+
+
+                                const ngayB =
+                                    String(
+                                        b.ngayKham || ''
+                                    );
+
+
+                                if (
+                                    ngayA !==
+                                    ngayB
+                                ) {
+
+                                    return ngayA
+                                        .localeCompare(
+                                            ngayB
+                                        );
+                                }
+
+
+                                /* Nếu cùng ngày
+                                   → giờ sớm trước */
+
+                                return String(
+                                    a.gioBatDau || ''
+                                )
+                                    .localeCompare(
+                                        String(
+                                            b.gioBatDau || ''
+                                        )
+                                    );
+                            }
+                        );
+
+
+
+                /* =================================================
+                   HIỂN THỊ TOÀN BỘ
+                   ================================================= */
+
+                sortedSuggestions.forEach(
+                    function(s) {
+
+
+                        const soSlotToiDa =
+
+                            Number(
+                                s.soSlotToiDa ?? 0
+                            );
+
+
+                        const soSlotDaDat =
+
+                            Number(
+                                s.soSlotDaDat ?? 0
+                            );
+
+
+                        const conLai =
+
+                            Math.max(
+                                0,
+                                soSlotToiDa -
+                                soSlotDaDat
+                            );
+
+
+                        const wrap =
+                            document.createElement(
+                                'div'
+                            );
+
+
+                        wrap.className =
+                            'suggest-item';
+
+
+
+                        wrap.innerHTML = `
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-warning suggest-btn text-start p-3"
+                                        data-id="${s.maKhungGio}"
+                                    >
+
+                                        <div class="d-flex
+                                                    justify-content-between
+                                                    align-items-center
+                                                    gap-3">
+
+                                            <div class="flex-grow-1">
+
+
+                                                <div class="fw-semibold mb-1">
+
+                                                    <i class="bi bi-clock me-2"></i>
+
+                                                    ${s.gioBatDau}
+                                                    -
+                                                    ${s.gioKetThuc}
+
+                                                </div>
+
+
+                                                <div class="small text-muted">
+
+                                                    <i class="bi bi-person-badge me-2"></i>
+
+                                                    ${s.tenBacSi}
+
+                                                </div>
+
+
+                                                <div class="small text-muted mt-1">
+
+                                                    <i class="bi bi-hospital me-2"></i>
+
+                                                    ${s.tenChuyenKhoa}
+
+                                                </div>
+
+
+                                                <div class="small text-muted mt-1">
+
+                                                    <i class="bi bi-calendar3 me-2"></i>
+
+                                                    ${formatNgay(
+                            s.ngayKham
+                        )}
+
+                                                </div>
+
+                                            </div>
+
+
+                                            <div class="text-nowrap">
+
+                                                <span
+                                                    class="badge bg-success fs-6"
+                                                >
+
+                                                    Còn
+                                                    ${conLai}/${soSlotToiDa}
+                                                    chỗ
+
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    </button>
+
+                                `;
+
+
+
+                        const button =
+                            wrap.querySelector(
+                                'button'
+                            );
+
+
+                        button.addEventListener(
+                            'click',
+                            function() {
+
+
+                                state.maKhungGio =
+                                    s.maKhungGio;
+
+
+                                clearResult();
+
+
+                                /* ---------------------------------
+                                   Đánh dấu đây là khung giờ mới
+                                   --------------------------------- */
+
+                                state.originalSlot =
+                                    null;
+
+
+                                checkTimeSlotStatus(
+                                    s.maKhungGio
+                                );
+
+                            }
+                        );
+
+
+                        el.suggestList
+                            .appendChild(
+                                wrap
+                            );
+
+                    }
+                );
+            }
+
+
+
+            /* =====================================================
+               TIẾP TỤC VỚI KHUNG GIỜ BAN ĐẦU
+
+               Chỉ áp dụng khi:
+               - còn slot
+               - đạt ngưỡng cảnh báo
+
+               Không thay đổi logic ConfirmAppointment.
+               ===================================================== */
+
+            el.continueOriginalBtn
+                .addEventListener(
+                    'click',
+                    function() {
+
+
+                        if (
+                            !state.originalSlot
+                        ) {
+
+                            showResult(
+                                'Không xác định được khung giờ ban đầu.',
+                                true
+                            );
+
+                            return;
+                        }
+
+
+
+                        /* -----------------------------------------
+                           Đặt lại khung giờ hiện tại
+                           ----------------------------------------- */
+
+                        state.maKhungGio =
+
+                            state.originalSlot
+                                .maKhungGio;
+
+
+
+                        /* -----------------------------------------
+                           Ẩn gợi ý
+                           ----------------------------------------- */
+
+                        hide(
+                            el.suggestStep
+                        );
+
+
+                        /* -----------------------------------------
+                           Hiện xác nhận
+                           ----------------------------------------- */
+
+                        show(
+                            el.confirmStep
+                        );
+
+
+                        /* -----------------------------------------
+                           Hiển thị lại thông tin
+                           ----------------------------------------- */
+
+                        renderConfirmDetail({
+
+                            maKhungGio:
+                                state.originalSlot
+                                    .maKhungGio,
+
+                            maBacSi:
+                                state.originalSlot
+                                    .maBacSi,
+
+                            tenBacSi:
+                                state.originalSlot
+                                    .tenBacSi,
+
+                            tenChuyenKhoa:
+                                state.originalSlot
+                                    .tenChuyenKhoa,
+
+                            ngayKham:
+                                state.originalSlot
+                                    .ngayKham,
+
+                            gioBatDau:
+                                state.originalSlot
+                                    .gioBatDau,
+
+                            gioKetThuc:
+                                state.originalSlot
+                                    .gioKetThuc
+
+                        });
+
+                    }
+                );
+
+
+
+            /* =====================================================
+               XÁC NHẬN ĐẶT LỊCH
+
+               GIỮ NGUYÊN API:
+               POST /api/appointment/xac-nhan
+               ===================================================== */
+
+            el.confirmBtn
+                .addEventListener(
+                    'click',
+                    async function() {
+
+
+                        /* -----------------------------------------
+                           Chặn bấm nhiều lần
+                           ----------------------------------------- */
+
+                        if (
+                            state.dangXuLy
+                        ) {
+
+                            return;
+                        }
+
+
+                        if (
+                            !state.maKhungGio
+                        ) {
+
+                            showResult(
+                                'Vui lòng chọn khung giờ.',
+                                true
+                            );
+
+                            return;
+                        }
+
+
+                        state.dangXuLy =
+                            true;
+
+
+                        el.confirmBtn.disabled =
+                            true;
+
+
+                        el.confirmBtn.innerHTML =
+
+                            '<i class="bi bi-hourglass-split"></i> ' +
+
+                            'Đang xử lý...';
+
+
+
+                        try {
+
+
+                            const res =
+
+                                await fetch(
+                                    '/api/appointment/xac-nhan',
+                                    {
+
+                                        method: 'POST',
+
+                                        headers: {
+
+                                            'Content-Type':
+                                                'application/json'
+
+                                        },
+
+                                        body:
+                                            JSON.stringify({
+
+                                                maKhungGio:
+                                                    state.maKhungGio
+
+                                            })
+
+                                    }
+                                );
+
+
+
+                            const data =
+                                await res.json();
+
+
+
+                            /* =====================================
+                               ĐẶT LỊCH THÀNH CÔNG
+                               ===================================== */
+
+                            if (
+                                res.ok
+                            ) {
+
+                                hide(
+                                    el.confirmStep
+                                );
+
+
+                                hide(
+                                    el.suggestStep
+                                );
+
+
+                                window.location.href =
+                                    '/Appointment/Notifications';
+
+
+                                return;
+                            }
+
+
+
+                            /* =====================================
+                               CHƯA ĐĂNG NHẬP
+                               ===================================== */
+
+                            if (
+                                res.status === 401
+                            ) {
+
+                                showResult(
+                                    data.message ||
+                                    'Vui lòng đăng nhập.',
+                                    true
+                                );
+
+
+                                setTimeout(
+                                    function() {
+
+                                        window.location.href =
+                                            '/Auth/Login';
+
+                                    },
+                                    1500
+                                );
+
+
+                                return;
+                            }
+
+
+
+                            /* =====================================
+                               SLOT VỪA BỊ NGƯỜI KHÁC ĐẶT
+                               ===================================== */
+
+                            if (
+                                res.status === 409
+                            ) {
+
+                                showResult(
+                                    data.message ||
+                                    'Khung giờ vừa được người khác đặt. Vui lòng chọn lại.',
+                                    true
+                                );
+
+
+                                await checkTimeSlotStatus(
+                                    state.maKhungGio
+                                );
+
+
+                                return;
+                            }
+
+
+
+                            /* =====================================
+                               LỖI KHÁC
+                               ===================================== */
+
+                            showResult(
+
+                                data.message ||
+                                'Có lỗi xảy ra, vui lòng thử lại.',
+
+                                true
+
+                            );
+
+                        }
+                        catch (err) {
+
+                            console.error(err);
+
+
+                            showResult(
+                                'Không thể kết nối máy chủ.',
+                                true
+                            );
+
+                        }
+                        finally {
+
+                            state.dangXuLy =
+                                false;
+
+
+                            el.confirmBtn.disabled =
+                                false;
+
+
+                            el.confirmBtn.innerHTML =
+
+                                '<i class="bi bi-check2-circle"></i> ' +
+
+                                'Xác nhận đặt lịch';
+
+                        }
+
+                    }
+                );
+
+
+
+            /* =====================================================
+               KHỞI ĐỘNG
+               ===================================================== */
+
+            loadSpecialties();
+
+
+        })();
+
+    </script>
+
+}

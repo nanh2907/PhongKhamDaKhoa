@@ -1,0 +1,124 @@
+﻿@model List<PhongKhamDaKhoa.Models.LichHen>
+
+@{
+    ViewData["Title"] = "Lịch hẹn của tôi";
+
+    string BadgeClass(string trangThai) => trangThai switch
+    {
+        "DaDatLich" => "bg-primary",
+        "ChoKham" => "bg-info text-dark",
+        "DangKham" => "bg-warning text-dark",
+        "HoanThanh" => "bg-success",
+        "DaHuy" => "bg-secondary",
+        "KhongDenKham" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    string BadgeText(string trangThai) => trangThai switch
+    {
+        "DaDatLich" => "Đã đặt lịch",
+        "ChoKham" => "Chờ khám",
+        "DangKham" => "Đang khám",
+        "HoanThanh" => "Hoàn thành",
+        "DaHuy" => "Đã hủy",
+        "KhongDenKham" => "Không đến khám",
+        _ => trangThai
+    };
+}
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <h2><i class="bi bi-journal-text text-primary"></i> Lịch hẹn của tôi</h2>
+        <p class="text-muted mb-0">Danh sách các lịch khám bạn đã đặt.</p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Đặt lịch mới
+    </a>
+</div>
+
+@if (TempData["ThongBao"] != null)
+{
+    <div class="alert alert-success d-flex align-items-center gap-2">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>@TempData["ThongBao"]</span>
+    </div>
+}
+
+@if (TempData["Loi"] != null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>@TempData["Loi"]</span>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body p-0">
+
+        @if (!Model.Any())
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-calendar-x" style="font-size: 40px;"></i>
+                <p class="mt-2 mb-0">Bạn chưa có lịch hẹn nào.</p>
+            </div>
+        }
+        else
+        {
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Mã lịch</th>
+                        <th>Ngày khám</th>
+                        <th>Giờ khám</th>
+                        <th>Bác sĩ</th>
+                        <th>Chuyên khoa</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end pe-3"></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-3">#@item.MaLichHen</td>
+
+                            <td>@item.KhungGio?.NgayKham.ToString("dd/MM/yyyy")</td>
+
+                            <td>
+                                @item.KhungGio?.GioBatDau.ToString("HH:mm")
+                                -
+                                @item.KhungGio?.GioKetThuc.ToString("HH:mm")
+                            </td>
+
+                            <td>BS. @item.KhungGio?.BacSi?.HoTen</td>
+
+                            <td>@item.KhungGio?.BacSi?.ChuyenKhoa?.TenChuyenKhoa</td>
+
+                            <td>
+                                <span class="badge @BadgeClass(item.TrangThai)">
+                                    @BadgeText(item.TrangThai)
+                                </span>
+                            </td>
+
+                            <td class="text-end pe-3">
+                                @if (item.TrangThai == "DaDatLich")
+                                {
+                                    <form asp-action="Cancel" method="post"
+                                          onsubmit="return confirm('Bạn chắc chắn muốn hủy lịch hẹn này?');">
+                                        <input type="hidden" name="maLichHen" value="@item.MaLichHen" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-circle"></i> Hủy
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+    </div>
+</div>

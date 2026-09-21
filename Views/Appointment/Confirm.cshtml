@@ -1,0 +1,119 @@
+﻿@model PhongKhamDaKhoa.DTOs.Appointment.AppointmentCheckResult
+
+@{
+    ViewData["Title"] = "Xác nhận đặt lịch";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        Xác nhận đặt lịch khám
+                    </h4>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="alert alert-success">
+                        Khung giờ bạn chọn hiện còn chỗ.
+                        Vui lòng kiểm tra lại thông tin trước khi xác nhận.
+                    </div>
+
+                    <h5 class="mb-3">
+                        Thông tin lịch khám
+                    </h5>
+
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th style="width: 35%;">
+                                Chuyên khoa
+                            </th>
+
+                            <td>
+                                @Model.TenChuyenKhoa
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>
+                                Bác sĩ
+                            </th>
+
+                            <td>
+                                @Model.TenBacSi
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>
+                                Ngày khám
+                            </th>
+
+                            <td>
+                                @Model.NgayKham.ToString("dd/MM/yyyy")
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>
+                                Khung giờ
+                            </th>
+
+                            <td>
+                                @Model.GioBatDau.ToString("HH:mm")
+                                -
+                                @Model.GioKetThuc.ToString("HH:mm")
+                            </td>
+                        </tr>
+
+                    </table>
+
+                    <div class="alert alert-info">
+                        Bạn có chắc chắn muốn đặt lịch khám này không?
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+
+                        <a asp-controller="Appointment"
+                           asp-action="Create"
+                           class="btn btn-secondary">
+
+                            ← Chọn lại khung giờ
+
+                        </a>
+
+                        <form asp-controller="Appointment"
+                              asp-action="Confirm"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="maKhungGio"
+                                   value="@Model.MaKhungGio" />
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                Xác nhận đặt lịch
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,280 @@
+﻿@model PhongKhamDaKhoa.DTOs.Admin.AdminAccountDto
+
+@{
+    ViewData["Title"] = "Sửa tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="account-edit-page">
+
+    <div class="page-header">
+
+        <div>
+            <h2>Sửa tài khoản</h2>
+
+            <p>
+                Cập nhật thông tin hồ sơ tài khoản
+            </p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="Accounts"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Quay lại
+
+        </a>
+
+    </div>
+
+
+    <div class="card edit-card">
+
+        <form asp-controller="Admin"
+              asp-action="EditAccount"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="MaTaiKhoan"
+                   value="@Model.MaTaiKhoan" />
+
+
+            <!-- =========================
+                 THÔNG TIN TÀI KHOẢN
+                 ========================= -->
+
+            <h5 class="section-title">
+
+                <i class="bi bi-person-vcard"></i>
+
+                Thông tin tài khoản
+
+            </h5>
+
+
+            <div class="row g-3">
+
+                <!-- TÊN ĐĂNG NHẬP -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Tên đăng nhập
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           value="@Model.TenDangNhap"
+                           disabled />
+
+                </div>
+
+
+                <!-- LOẠI -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Loại tài khoản
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           value="@Model.LoaiTaiKhoan"
+                           disabled />
+
+                </div>
+
+
+                <!-- HỌ TÊN -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Họ và tên
+                    </label>
+
+                    <input type="text"
+                           name="HoTen"
+                           class="form-control"
+                           value="@Model.HoTen"
+                           required />
+
+                </div>
+
+
+                <!-- SỐ ĐIỆN THOẠI -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Số điện thoại
+                    </label>
+
+                    <input type="text"
+                           name="SoDienThoai"
+                           class="form-control"
+                           value="@Model.SoDienThoai" />
+
+                </div>
+
+            </div>
+
+
+            <hr class="my-4" />
+
+
+            <!-- =========================
+                 MẬT KHẨU
+                 ========================= -->
+
+            <h5 class="section-title">
+
+                <i class="bi bi-key"></i>
+
+                Đổi mật khẩu
+
+            </h5>
+
+            <p class="password-note">
+                Nếu không muốn đổi mật khẩu, hãy để trống hai ô bên dưới.
+            </p>
+
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Mật khẩu mới
+                    </label>
+
+                    <input type="password"
+                           name="MatKhauMoi"
+                           class="form-control"
+                           placeholder="Nhập mật khẩu mới" />
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Xác nhận mật khẩu
+                    </label>
+
+                    <input type="password"
+                           name="XacNhanMatKhau"
+                           class="form-control"
+                           placeholder="Nhập lại mật khẩu mới" />
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 BUTTON
+                 ========================= -->
+
+            <div class="edit-actions">
+
+                <a asp-controller="Admin"
+                   asp-action="Accounts"
+                   class="btn btn-outline-secondary">
+
+                    Hủy
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-check-lg"></i>
+
+                    Lưu thay đổi
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    .account-edit-page {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+        .page-header h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            margin: 6px 0 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+    .edit-card {
+        padding: 30px;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .section-title {
+        margin-bottom: 18px;
+        font-weight: 600;
+        color: #333;
+    }
+
+        .section-title i {
+            color: #0d6efd;
+            margin-right: 8px;
+        }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .form-control {
+        min-height: 42px;
+        border-radius: 8px;
+    }
+
+    .password-note {
+        color: #777;
+        font-size: 13px;
+        margin-top: -8px;
+        margin-bottom: 18px;
+    }
+
+    .edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+</style>

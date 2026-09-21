@@ -1,0 +1,688 @@
+﻿@{
+    var hoTen = Context.Session.GetString("HoTen") ?? "Bác sĩ";
+    var vaiTro = Context.Session.GetString("VaiTro") ?? "Bác sĩ";
+
+    string action =
+        ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    string controller =
+        ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    var initials = "";
+
+    if (!string.IsNullOrWhiteSpace(hoTen))
+    {
+        var words = hoTen
+            .Split(
+                ' ',
+                StringSplitOptions.RemoveEmptyEntries
+            );
+
+        if (words.Length >= 2)
+        {
+            initials =
+                $"{words[0][0]}{words[^1][0]}"
+                .ToUpper();
+        }
+        else
+        {
+            initials =
+                hoTen.Length >= 2
+                    ? hoTen.Substring(0, 2).ToUpper()
+                    : hoTen.ToUpper();
+        }
+    }
+}
+
+<!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - Phòng Khám Đa Khoa
+    </title>
+
+
+    <!-- Google Font -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+
+
+    <!-- Font Awesome -->
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+
+    <style>
+
+            /* =========================================
+                       RESET
+                    ========================================= */
+
+            * {
+                box-sizing: border-box;
+            }
+
+
+            body {
+                margin: 0;
+                font-family: 'Be Vietnam Pro', sans-serif;
+                background: #f5f7fc;
+                color: #1f2937;
+            }
+
+
+            /* =========================================
+                       SIDEBAR
+                    ========================================= */
+
+            .doctor-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 250px;
+                background: #ffffff;
+                border-right: 1px solid #e8ebf2;
+                display: flex;
+                flex-direction: column;
+                z-index: 1000;
+                padding: 18px;
+            }
+
+
+            /* =========================================
+                       TÊN PHÒNG KHÁM
+                    ========================================= */
+
+            .clinic-name {
+                text-align: center;
+                font-size: 17px;
+                font-weight: 800;
+                color: #17243b;
+                line-height: 1.4;
+                letter-spacing: .2px;
+            }
+
+
+            .doctor-badge {
+                display: inline-block;
+                margin-top: 9px;
+                padding: 5px 13px;
+                border-radius: 20px;
+                background: #e6f6f3;
+                color: #16806f;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: .5px;
+            }
+
+
+            /* =========================================
+                       ĐƯỜNG KẺ
+                    ========================================= */
+
+            .sidebar-line {
+                border: 0;
+                border-top: 1px dashed #dfe3ec;
+                margin: 20px 0;
+            }
+
+
+            /* =========================================
+                       MENU
+                    ========================================= */
+
+            .doctor-menu {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+
+
+            .menu-title {
+                padding: 0 12px;
+                margin-bottom: 6px;
+                font-size: 11px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: #a0a9b8;
+            }
+
+
+            .doctor-menu-item {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 50px;
+                padding: 11px 14px;
+                border-radius: 11px;
+                text-decoration: none;
+                color: #8b95a7;
+                font-size: 14px;
+                font-weight: 600;
+                transition: all .2s ease;
+            }
+
+
+                .doctor-menu-item i {
+                    width: 22px;
+                    min-width: 22px;
+                    text-align: center;
+                    font-size: 18px;
+                    color: #aeb7c7;
+                }
+
+
+                /* HOVER */
+
+                .doctor-menu-item:hover {
+                    background: #edf8f6;
+                    color: #16806f;
+                    transform: translateX(2px);
+                }
+
+
+                    .doctor-menu-item:hover i {
+                        color: #16806f;
+                    }
+
+
+                /* ACTIVE */
+
+                .doctor-menu-item.active {
+                    background: linear-gradient( 135deg, #238c80, #1f6f78 );
+                    color: white;
+                    box-shadow: 0 8px 20px rgba(31, 111, 120, .22);
+                }
+
+
+                    .doctor-menu-item.active i {
+                        color: white;
+                    }
+
+
+            /* =========================================
+                       PHẦN CUỐI SIDEBAR
+                    ========================================= */
+
+            .sidebar-bottom {
+                margin-top: auto;
+            }
+
+
+            /* =========================================
+                       THÔNG TIN BÁC SĨ
+                    ========================================= */
+
+            .doctor-box {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px 4px;
+            }
+
+
+            .doctor-avatar {
+                width: 48px;
+                height: 48px;
+                min-width: 48px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient( 135deg, #238c80, #1f6f78 );
+                color: white;
+                font-size: 16px;
+                font-weight: 800;
+                box-shadow: 0 6px 15px rgba(31, 111, 120, .2);
+            }
+
+
+            .doctor-info {
+                min-width: 0;
+            }
+
+
+                .doctor-info .hello {
+                    font-size: 12px;
+                    color: #8b95a7;
+                    margin-bottom: 3px;
+                }
+
+
+                .doctor-info .name {
+                    font-size: 14px;
+                    font-weight: 800;
+                    color: #17243b;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+
+
+                .doctor-info .role {
+                    margin-top: 3px;
+                    font-size: 12px;
+                    color: #16806f;
+                    font-weight: 600;
+                }
+
+
+            /* =========================================
+                       LOGOUT
+                    ========================================= */
+
+            .logout-line {
+                border: 0;
+                border-top: 1px solid #e4e7ed;
+                margin: 12px 0 8px;
+            }
+
+
+            .logout-button {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px 10px;
+                border: none;
+                background: transparent;
+                border-radius: 9px;
+                color: #344054;
+                font-family: inherit;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                text-align: left;
+                transition: .2s;
+            }
+
+
+                .logout-button i {
+                    width: 22px;
+                    text-align: center;
+                    font-size: 18px;
+                    color: #ef5965;
+                }
+
+
+                .logout-button:hover {
+                    background: #fff3f3;
+                    color: #dc3545;
+                }
+
+
+            /* =========================================
+                       MAIN CONTENT
+                    ========================================= */
+
+            .doctor-main {
+                margin-left: 250px;
+                min-height: 100vh;
+                padding: 32px 40px 70px;
+            }
+
+
+            .doctor-content {
+                width: 100%;
+                max-width: 1400px;
+                margin: 0 auto;
+            }
+
+
+            /* =========================================
+                       FOOTER
+                    ========================================= */
+
+            .doctor-footer {
+                position: fixed;
+                left: 250px;
+                right: 0;
+                bottom: 0;
+                height: 42px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #f5f7fc;
+                border-top: 1px solid #e4e7ed;
+                color: #8993a5;
+                font-size: 12px;
+                z-index: 900;
+            }
+
+
+            /* =========================================
+                       MOBILE HEADER
+                    ========================================= */
+
+            .mobile-header {
+                display: none;
+            }
+
+
+            /* =========================================
+                       RESPONSIVE TABLET
+                    ========================================= */
+
+            @@media (max-width: 900px) {
+
+                .doctor-sidebar {
+                    width: 210px;
+                }
+
+
+                .doctor-main {
+                    margin-left: 210px;
+                    padding: 25px;
+                }
+
+
+                .doctor-footer {
+                    left: 210px;
+                }
+            }
+
+
+            /* =========================================
+                       RESPONSIVE MOBILE
+                    ========================================= */
+
+            @@media (max-width: 650px) {
+
+                .doctor-sidebar {
+                    width: 75px;
+                    padding: 12px 8px;
+                }
+
+
+                .clinic-name {
+                    font-size: 0;
+                }
+
+
+                    .clinic-name::before {
+                        content: "PKĐK";
+                        font-size: 17px;
+                        font-weight: 800;
+                    }
+
+
+                .doctor-badge {
+                    display: none;
+                }
+
+
+                .menu-title {
+                    display: none;
+                }
+
+
+                .doctor-menu-item span {
+                    display: none;
+                }
+
+
+                .doctor-menu-item {
+                    justify-content: center;
+                    padding: 10px;
+                }
+
+
+                    .doctor-menu-item i {
+                        margin: 0;
+                    }
+
+
+                .doctor-info {
+                    display: none;
+                }
+
+
+                .doctor-box {
+                    justify-content: center;
+                }
+
+
+                .logout-button span {
+                    display: none;
+                }
+
+
+                .logout-button {
+                    justify-content: center;
+                }
+
+
+                .doctor-main {
+                    margin-left: 75px;
+                    padding: 20px 15px 70px;
+                }
+
+
+                .doctor-footer {
+                    left: 75px;
+                    font-size: 11px;
+                }
+            }
+
+    </style>
+
+
+    @RenderSection(
+        "Styles",
+        required: false
+    )
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================
+         SIDEBAR
+    ========================================= -->
+
+    <aside class="doctor-sidebar">
+
+
+        <!-- TÊN PHÒNG KHÁM -->
+
+        <div class="clinic-name">
+
+            PHÒNG KHÁM ĐA KHOA
+
+            <div>
+
+                <span class="doctor-badge">
+
+                    <i class="fa-solid fa-user-doctor"></i>
+
+                    BÁC SĨ
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <hr class="sidebar-line" />
+
+
+        <!-- =====================================
+             MENU
+        ====================================== -->
+
+        <nav class="doctor-menu">
+
+
+            <div class="menu-title">
+
+                Làm việc
+
+            </div>
+
+
+            <!-- LỊCH KHÁM -->
+
+            <a asp-controller="Doctor"
+               asp-action="Index"
+               class="doctor-menu-item @(controller == "Doctor" && action == "Index" ? "active" : "")">
+
+                <i class="fa-solid fa-calendar-days"></i>
+
+                <span>
+
+                    Lịch khám của tôi
+
+                </span>
+
+            </a>
+
+
+        </nav>
+
+
+        <!-- =========================================
+             PHẦN CUỐI SIDEBAR
+        ========================================== -->
+
+        <div class="sidebar-bottom">
+
+
+            <hr class="sidebar-line" />
+
+
+            <!-- THÔNG TIN BÁC SĨ -->
+
+            <div class="doctor-box">
+
+
+                <div class="doctor-avatar">
+
+                    @initials
+
+                </div>
+
+
+                <div class="doctor-info">
+
+
+                    <div class="hello">
+
+                        Xin chào,
+
+                    </div>
+
+
+                    <div class="name">
+
+                        @hoTen
+
+                    </div>
+
+
+                    <div class="role">
+
+                        Bác sĩ
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+            <hr class="logout-line" />
+
+
+            <!-- ĐĂNG XUẤT -->
+
+            <form asp-controller="Auth"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                <button type="submit"
+                        class="logout-button">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    <span>
+
+                        Đăng xuất
+
+                    </span>
+
+                </button>
+
+            </form>
+
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- =========================================
+         MAIN CONTENT
+    ========================================== -->
+
+    <main class="doctor-main">
+
+        <div class="doctor-content">
+
+            @RenderBody()
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="doctor-footer">
+
+        © @DateTime.Now.Year Phòng Khám Đa Khoa
+        &nbsp;•&nbsp;
+        Hệ thống quản lý lịch hẹn khám ngoại trú
+
+    </footer>
+
+
+    @await RenderSectionAsync(
+        "Scripts",
+        required: false
+    )
+
+
+</body>
+
+</html>

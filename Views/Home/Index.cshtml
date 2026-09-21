@@ -1,0 +1,896 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+
+    int? maTaiKhoan =
+        Context.Session.GetInt32("MaTaiKhoan");
+}
+
+<style>
+    /* =====================================================
+           TRANG CHỦ
+           ===================================================== */
+
+    .home-page {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+
+    /* =====================================================
+           HERO
+           ===================================================== */
+
+    .hero-section {
+        position: relative;
+        overflow: hidden;
+        min-height: 390px;
+        border-radius: 24px;
+        background: linear-gradient( 135deg, #0d6efd 0%, #0b5ed7 55%, #084298 100% );
+        color: white;
+        padding: 55px 60px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 35px;
+        box-shadow: 0 10px 30px rgba(13, 110, 253, 0.18);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 620px;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 15px;
+        border-radius: 30px;
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.25);
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .hero-title {
+        font-size: 42px;
+        line-height: 1.2;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .hero-description {
+        font-size: 17px;
+        line-height: 1.7;
+        opacity: 0.92;
+        margin-bottom: 28px;
+    }
+
+    .hero-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        color: #0d6efd;
+        padding: 13px 24px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .hero-button:hover {
+            color: #084298;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+    .hero-decoration {
+        position: absolute;
+        right: -80px;
+        top: -100px;
+        width: 430px;
+        height: 430px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.07);
+    }
+
+        .hero-decoration::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            right: 70px;
+            top: 85px;
+            border: 2px solid rgba(255,255,255,0.12);
+        }
+
+    .hero-icon {
+        position: absolute;
+        right: 100px;
+        bottom: 60px;
+        font-size: 145px;
+        color: rgba(255,255,255,0.13);
+    }
+
+
+    /* =====================================================
+           THỐNG KÊ NHANH
+           ===================================================== */
+
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: -10px;
+        margin-bottom: 40px;
+        position: relative;
+        z-index: 3;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+        border: 1px solid #eef1f5;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 12px;
+        background: #e7f1ff;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .stat-title {
+        font-weight: 700;
+        margin-bottom: 3px;
+        color: #212529;
+    }
+
+    .stat-description {
+        color: #6c757d;
+        font-size: 13px;
+        margin: 0;
+    }
+
+
+    /* =====================================================
+           TIÊU ĐỀ SECTION
+           ===================================================== */
+
+    .section-title {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+        .section-title h3 {
+            font-size: 28px;
+            font-weight: 750;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .section-title p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+
+    /* =====================================================
+           DỊCH VỤ
+           ===================================================== */
+
+    .service-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin-bottom: 55px;
+    }
+
+    .service-card {
+        background: white;
+        border: 1px solid #edf0f4;
+        border-radius: 17px;
+        padding: 28px;
+        transition: all 0.25s ease;
+        height: 100%;
+    }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.07);
+            border-color: #d6e7ff;
+        }
+
+    .service-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 15px;
+        background: #e7f1ff;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        margin-bottom: 20px;
+    }
+
+    .service-card h5 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .service-card p {
+        color: #6c757d;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+
+    /* =====================================================
+           QUY TRÌNH
+           ===================================================== */
+
+    .process-section {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 55px;
+        border: 1px solid #edf0f4;
+    }
+
+    .process-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+
+    .process-item {
+        text-align: center;
+        position: relative;
+        padding: 10px;
+    }
+
+    .process-number {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #e7f1ff;
+        color: #0d6efd;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+    }
+
+    .process-item h6 {
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .process-item p {
+        color: #6c757d;
+        font-size: 13px;
+        margin: 0;
+    }
+
+
+    /* =====================================================
+           ĐIỂM NỔI BẬT
+           ===================================================== */
+
+    .benefit-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 35px;
+        align-items: center;
+        margin-bottom: 55px;
+    }
+
+    .benefit-content h3 {
+        font-size: 28px;
+        font-weight: 750;
+        margin-bottom: 15px;
+    }
+
+    .benefit-content > p {
+        color: #6c757d;
+        line-height: 1.7;
+        margin-bottom: 22px;
+    }
+
+    .benefit-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .benefit-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            color: #495057;
+        }
+
+        .benefit-list i {
+            color: #198754;
+            font-size: 19px;
+        }
+
+    .benefit-box {
+        background: linear-gradient( 135deg, #e7f1ff, #f8fbff );
+        border-radius: 20px;
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .benefit-box i {
+            font-size: 130px;
+            color: rgba(13,110,253,0.15);
+        }
+
+
+    /* =====================================================
+           CTA CUỐI
+           ===================================================== */
+
+    .cta-section {
+        background: linear-gradient( 135deg, #0d6efd, #084298 );
+        border-radius: 20px;
+        padding: 45px;
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+    }
+
+        .cta-section h3 {
+            font-size: 29px;
+            font-weight: 750;
+            margin-bottom: 10px;
+        }
+
+        .cta-section p {
+            opacity: 0.9;
+            margin-bottom: 25px;
+        }
+
+    .cta-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: white;
+        color: #0d6efd;
+        padding: 12px 24px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: 0.2s;
+    }
+
+        .cta-button:hover {
+            color: #084298;
+            transform: translateY(-2px);
+        }
+
+
+    /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+    @@media (max-width: 992px) {
+
+        .hero-section {
+            padding: 45px;
+        }
+
+        .hero-title {
+            font-size: 35px;
+        }
+
+        .hero-icon {
+            right: 30px;
+        }
+
+        .service-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .quick-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .benefit-section {
+            grid-template-columns: 1fr;
+        }
+    }
+
+
+    @@media (max-width: 768px) {
+
+        .main-content {
+            margin-left: 0;
+            padding: 20px;
+        }
+
+        .sidebar {
+            position: relative;
+            width: 100%;
+            height: auto;
+            min-height: auto;
+        }
+
+        .hero-section {
+            padding: 35px 25px;
+            min-height: 350px;
+        }
+
+        .hero-title {
+            font-size: 30px;
+        }
+
+        .hero-description {
+            font-size: 15px;
+        }
+
+        .hero-icon,
+        .hero-decoration {
+            display: none;
+        }
+
+        .service-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .process-grid {
+            grid-template-columns: repeat(2, 1fr);
+            row-gap: 25px;
+        }
+
+        .process-section {
+            padding: 25px;
+        }
+
+        .cta-section {
+            padding: 35px 20px;
+        }
+    }
+
+
+    @@media (max-width: 576px) {
+
+        .process-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-section {
+            border-radius: 16px;
+        }
+
+        .hero-title {
+            font-size: 27px;
+        }
+    }
+</style>
+
+
+<div class="home-page">
+
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+    <section class="hero-section">
+
+        <div class="hero-content">
+
+            <div class="hero-badge">
+                <i class="bi bi-heart-pulse"></i>
+                Chăm sóc sức khỏe toàn diện
+            </div>
+
+            <h1 class="hero-title">
+                Chăm sóc sức khỏe,
+                <br />
+                đồng hành cùng bạn
+            </h1>
+
+            <p class="hero-description">
+                Phòng Khám Đa Khoa mang đến trải nghiệm
+                đặt lịch khám thuận tiện, chủ động lựa chọn
+                bác sĩ và thời gian phù hợp với nhu cầu của bạn.
+            </p>
+
+            @if (maTaiKhoan != null)
+            {
+                <a asp-controller="Appointment"
+                   asp-action="Create"
+                   class="hero-button">
+
+                    <i class="bi bi-calendar2-check"></i>
+
+                    Đặt lịch khám
+
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Auth"
+                   asp-action="Login"
+                   class="hero-button">
+
+                    <i class="bi bi-person-check"></i>
+
+                    Đăng nhập để đặt lịch
+
+                </a>
+            }
+
+        </div>
+
+        <div class="hero-decoration"></div>
+
+        <i class="bi bi-hospital hero-icon"></i>
+
+    </section>
+
+
+    <!-- =====================================================
+         THÔNG TIN NHANH
+         ===================================================== -->
+
+    <section class="quick-stats">
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+
+            <div>
+                <div class="stat-title">
+                    Đặt lịch thuận tiện
+                </div>
+
+                <p class="stat-description">
+                    Chủ động lựa chọn thời gian khám
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+
+            <div>
+                <div class="stat-title">
+                    Lựa chọn bác sĩ
+                </div>
+
+                <p class="stat-description">
+                    Chọn bác sĩ theo chuyên khoa
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="bi bi-bell"></i>
+            </div>
+
+            <div>
+                <div class="stat-title">
+                    Theo dõi lịch hẹn
+                </div>
+
+                <p class="stat-description">
+                    Nhận thông báo về lịch khám
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         DỊCH VỤ
+         ===================================================== -->
+
+    <section>
+
+        <div class="section-title">
+
+            <h3>
+                Dịch vụ của chúng tôi
+            </h3>
+
+            <p>
+                Những tiện ích giúp bạn chủ động hơn trong việc chăm sóc sức khỏe
+            </p>
+
+        </div>
+
+
+        <div class="service-grid">
+
+            <div class="service-card">
+
+                <div class="service-icon">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+
+                <h5>
+                    Khám chuyên khoa
+                </h5>
+
+                <p>
+                    Lựa chọn chuyên khoa phù hợp
+                    với nhu cầu thăm khám của bạn.
+                </p>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <div class="service-icon">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+
+                <h5>
+                    Đặt lịch trực tuyến
+                </h5>
+
+                <p>
+                    Chủ động lựa chọn bác sĩ,
+                    ngày khám và khung giờ phù hợp.
+                </p>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <div class="service-icon">
+                    <i class="bi bi-journal-medical"></i>
+                </div>
+
+                <h5>
+                    Quản lý lịch hẹn
+                </h5>
+
+                <p>
+                    Theo dõi lịch hẹn và cập nhật
+                    trạng thái khám một cách dễ dàng.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         QUY TRÌNH ĐẶT LỊCH
+         ===================================================== -->
+
+    <section class="process-section">
+
+        <div class="section-title">
+
+            <h3>
+                Quy trình đặt lịch
+            </h3>
+
+            <p>
+                Chỉ với vài bước đơn giản
+            </p>
+
+        </div>
+
+
+        <div class="process-grid">
+
+            <div class="process-item">
+
+                <div class="process-number">
+                    01
+                </div>
+
+                <h6>
+                    Chọn chuyên khoa
+                </h6>
+
+                <p>
+                    Lựa chọn chuyên khoa cần khám
+                </p>
+
+            </div>
+
+
+            <div class="process-item">
+
+                <div class="process-number">
+                    02
+                </div>
+
+                <h6>
+                    Chọn bác sĩ
+                </h6>
+
+                <p>
+                    Lựa chọn bác sĩ phù hợp
+                </p>
+
+            </div>
+
+
+            <div class="process-item">
+
+                <div class="process-number">
+                    03
+                </div>
+
+                <h6>
+                    Chọn khung giờ
+                </h6>
+
+                <p>
+                    Chọn ngày và thời gian khám
+                </p>
+
+            </div>
+
+
+            <div class="process-item">
+
+                <div class="process-number">
+                    04
+                </div>
+
+                <h6>
+                    Xác nhận
+                </h6>
+
+                <p>
+                    Kiểm tra và xác nhận lịch hẹn
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         ĐIỂM NỔI BẬT
+         ===================================================== -->
+
+    <section class="benefit-section">
+
+        <div class="benefit-content">
+
+            <h3>
+                Chủ động hơn trong việc chăm sóc sức khỏe
+            </h3>
+
+            <p>
+                Hệ thống giúp bệnh nhân dễ dàng lựa chọn
+                thời gian khám phù hợp và theo dõi lịch hẹn
+                của mình.
+            </p>
+
+
+            <ul class="benefit-list">
+
+                <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Đặt lịch nhanh chóng và thuận tiện
+                </li>
+
+                <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Lựa chọn bác sĩ theo chuyên khoa
+                </li>
+
+                <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Kiểm tra tình trạng khung giờ
+                </li>
+
+                <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Nhận thông báo về lịch hẹn
+                </li>
+
+                <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Theo dõi và quản lý lịch hẹn cá nhân
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div class="benefit-box">
+
+            <i class="bi bi-hospital"></i>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         CTA
+         ===================================================== -->
+
+    <section class="cta-section">
+
+        <h3>
+            Sẵn sàng đặt lịch khám?
+        </h3>
+
+        <p>
+            Chủ động lựa chọn thời gian phù hợp
+            cho buổi khám của bạn.
+        </p>
+
+
+        @if (maTaiKhoan != null)
+        {
+            <a asp-controller="Appointment"
+               asp-action="Create"
+               class="cta-button">
+
+                <i class="bi bi-calendar-check"></i>
+
+                Đặt lịch khám ngay
+
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Auth"
+               asp-action="Login"
+               class="cta-button">
+
+                <i class="bi bi-box-arrow-in-right"></i>
+
+                Đăng nhập để bắt đầu
+
+            </a>
+        }
+
+    </section>
+
+</div>

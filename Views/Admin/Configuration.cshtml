@@ -1,0 +1,455 @@
+﻿@model PhongKhamDaKhoa.Models.CauHinhHeThong
+
+@{
+    ViewData["Title"] = "Cấu hình hệ thống";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle"></i>
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-circle"></i>
+        @TempData["Error"]
+    </div>
+}
+
+<div class="configuration-page">
+
+    <!-- HEADER -->
+    <div class="page-header">
+
+        <div>
+            <h2>
+                <i class="bi bi-gear"></i>
+                Cấu hình hệ thống
+            </h2>
+
+            <p>
+                Thiết lập các thông số hoạt động của hệ thống phòng khám
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- CẤU HÌNH -->
+    <div class="configuration-card">
+
+        <div class="card-header-custom">
+
+            <div class="header-icon">
+                <i class="bi bi-sliders"></i>
+            </div>
+
+            <div>
+                <h5>Thiết lập chung</h5>
+
+                <p>
+                    Các thông số dưới đây được sử dụng trong quá trình
+                    đặt lịch và quản lý lịch khám.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form asp-controller="Admin"
+              asp-action="Configuration"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+
+            <!-- NGƯỠNG CẢNH BÁO -->
+            <div class="config-item">
+
+                <div class="config-icon warning-icon">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                </div>
+
+
+                <div class="config-content">
+
+                    <label asp-for="NguongCanhBao"
+                           class="config-title">
+
+                        Ngưỡng cảnh báo quá tải
+
+                    </label>
+
+                    <div class="config-description">
+
+                        Hệ thống sẽ cảnh báo khi số lượng lịch đã đặt
+                        đạt đến ngưỡng này so với tổng số slot của khung giờ.
+
+                    </div>
+
+
+                    <div class="input-group config-input">
+
+                        <input asp-for="NguongCanhBao"
+                               type="number"
+                               class="form-control"
+                               min="1"
+                               max="100"
+                               step="0.01" />
+
+                        <span class="input-group-text">
+                            %
+                        </span>
+
+                    </div>
+
+
+                    <span asp-validation-for="NguongCanhBao"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="config-divider"></div>
+
+
+            <!-- THỜI HẠN HỦY -->
+            <div class="config-item">
+
+                <div class="config-icon cancel-icon">
+
+                    <i class="bi bi-calendar-x"></i>
+
+                </div>
+
+
+                <div class="config-content">
+
+                    <label asp-for="ThoiHanHuyToiThieu"
+                           class="config-title">
+
+                        Thời hạn hủy lịch tối thiểu
+
+                    </label>
+
+                    <div class="config-description">
+
+                        Người bệnh chỉ được phép hủy lịch khi thời gian
+                        còn lại trước lịch khám lớn hơn hoặc bằng
+                        thời hạn này.
+
+                    </div>
+
+
+                    <div class="input-group config-input">
+
+                        <input asp-for="ThoiHanHuyToiThieu"
+                               type="number"
+                               class="form-control"
+                               min="0"
+                               step="1" />
+
+                        <span class="input-group-text">
+                            giờ
+                        </span>
+
+                    </div>
+
+
+                    <span asp-validation-for="ThoiHanHuyToiThieu"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- NÚT -->
+            <div class="config-footer">
+
+                <button type="submit"
+                        class="btn btn-primary btn-save">
+
+                    <i class="bi bi-check-lg"></i>
+
+                    Lưu cấu hình
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- GỢI Ý -->
+    <div class="note-card">
+
+        <div class="note-icon">
+
+            <i class="bi bi-info-circle"></i>
+
+        </div>
+
+        <div>
+
+            <strong>Lưu ý</strong>
+
+            <p>
+                Các thay đổi cấu hình sẽ được áp dụng cho các chức năng
+                đặt lịch, hủy lịch và cảnh báo quá tải sau khi lưu.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    /* =====================================
+           PAGE
+           ===================================== */
+
+    .configuration-page {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+
+    /* =====================================
+           HEADER
+           ===================================== */
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+        .page-header h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            color: #222;
+        }
+
+            .page-header h2 i {
+                color: #0d6efd;
+                margin-right: 8px;
+            }
+
+        .page-header p {
+            margin: 7px 0 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+
+    /* =====================================
+           CARD
+           ===================================== */
+
+    .configuration-card {
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        overflow: hidden;
+    }
+
+
+    /* =====================================
+           CARD HEADER
+           ===================================== */
+
+    .card-header-custom {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 22px 25px;
+        border-bottom: 1px solid #eee;
+        background: #fbfcff;
+    }
+
+    .header-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        background: #e7f1ff;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .card-header-custom h5 {
+        margin: 0;
+        font-weight: 600;
+        color: #222;
+    }
+
+    .card-header-custom p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #777;
+    }
+
+
+    /* =====================================
+           CONFIG ITEM
+           ===================================== */
+
+    .config-item {
+        display: flex;
+        gap: 18px;
+        padding: 28px 25px;
+    }
+
+
+    .config-icon {
+        width: 45px;
+        min-width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+
+    .warning-icon {
+        background: #fff4db;
+        color: #f0a000;
+    }
+
+
+    .cancel-icon {
+        background: #ffecec;
+        color: #dc3545;
+    }
+
+
+    .config-content {
+        flex: 1;
+    }
+
+
+    .config-title {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+
+    .config-description {
+        font-size: 13px;
+        color: #777;
+        line-height: 1.5;
+        max-width: 700px;
+        margin-bottom: 14px;
+    }
+
+
+    /* =====================================
+           INPUT
+           ===================================== */
+
+    .config-input {
+        width: 220px;
+    }
+
+
+        .config-input input {
+            height: 40px;
+        }
+
+
+        .config-input .input-group-text {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+
+    /* =====================================
+           DIVIDER
+           ===================================== */
+
+    .config-divider {
+        height: 1px;
+        background: #eee;
+        margin: 0 25px;
+    }
+
+
+    /* =====================================
+           FOOTER
+           ===================================== */
+
+    .config-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 18px 25px;
+        border-top: 1px solid #eee;
+        background: #fafafa;
+    }
+
+
+    .btn-save {
+        padding: 9px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+
+    /* =====================================
+           NOTE
+           ===================================== */
+
+    .note-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-top: 18px;
+        padding: 16px 18px;
+        background: #eef6ff;
+        border: 1px solid #d6e9ff;
+        border-radius: 10px;
+        color: #3c556d;
+    }
+
+
+    .note-icon {
+        font-size: 20px;
+        color: #0d6efd;
+    }
+
+
+    .note-card strong {
+        font-size: 14px;
+    }
+
+
+    .note-card p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+</style>

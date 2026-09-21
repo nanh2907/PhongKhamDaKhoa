@@ -1,0 +1,965 @@
+﻿@using PhongKhamDaKhoa.Models
+
+@model List<LichHen>
+
+@{
+    ViewData["Title"] = "Lịch khám của tôi";
+
+    Layout = "~/Views/Shared/_DoctorLayout.cshtml";
+
+    var bacSi = ViewBag.BacSi as BacSi;
+
+    var ngayKham =
+        ViewBag.NgayKham as List<DateOnly>
+        ?? new List<DateOnly>();
+
+    DateOnly selectedDate =
+        ViewBag.SelectedDate;
+
+    // =========================================
+    // THỐNG KÊ
+    // =========================================
+
+    int tong = Model.Count;
+
+    int choKham =
+        Model.Count(x =>
+            x.TrangThai == "ChoKham");
+
+    int dangKham =
+        Model.Count(x =>
+            x.TrangThai == "DangKham");
+
+    int hoanThanh =
+        Model.Count(x =>
+            x.TrangThai == "HoanThanh");
+}
+
+<style>
+
+    /* =========================================
+           PAGE HEADER
+        ========================================= */
+
+    .doctor-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    .page-title-area {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .page-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #1c9988, #197d84);
+        color: white;
+        font-size: 23px;
+        box-shadow: 0 8px 18px rgba(25, 139, 124, .18);
+    }
+
+    .doctor-title h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        color: #17243b;
+    }
+
+    .doctor-title p {
+        margin: 6px 0 0;
+        color: #7a8596;
+        font-size: 14px;
+    }
+
+
+    /* =========================================
+           DATE SELECTOR
+        ========================================= */
+
+    .date-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        background: white;
+        border: 1px solid #e5e9f0;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .03);
+    }
+
+    .date-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #eaf7f5;
+        color: #198b7c;
+    }
+
+    .date-content {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .date-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #98a2b3;
+    }
+
+    .date-box select {
+        border: none;
+        outline: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: #344054;
+        cursor: pointer;
+    }
+
+
+    /* =========================================
+           ALERT
+        ========================================= */
+
+    .doctor-alert {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .doctor-alert-success {
+        background: #ecfdf3;
+        border: 1px solid #abefc6;
+        color: #067647;
+    }
+
+    .doctor-alert-error {
+        background: #fef3f2;
+        border: 1px solid #fecdca;
+        color: #b42318;
+    }
+
+
+    /* =========================================
+           STATISTICS
+        ========================================= */
+
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 18px;
+        background: white;
+        border: 1px solid #e8ebf2;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .025);
+    }
+
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 19px;
+    }
+
+        .stat-icon.total {
+            background: #eef4ff;
+            color: #4f6fba;
+        }
+
+        .stat-icon.waiting {
+            background: #fff7e8;
+            color: #c58720;
+        }
+
+        .stat-icon.examining {
+            background: #eaf4ff;
+            color: #3973b5;
+        }
+
+        .stat-icon.completed {
+            background: #eafaf4;
+            color: #198b7c;
+        }
+
+    .stat-number {
+        font-size: 24px;
+        font-weight: 800;
+        color: #17243b;
+    }
+
+    .stat-label {
+        margin-top: 3px;
+        font-size: 12px;
+        color: #98a2b3;
+    }
+
+
+    /* =========================================
+           SCHEDULE SECTION
+        ========================================= */
+
+    .schedule-section {
+        background: white;
+        border: 1px solid #e8ebf2;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .025);
+    }
+
+    .schedule-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 22px;
+        border-bottom: 1px solid #eef0f4;
+    }
+
+    .schedule-section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 800;
+        color: #17243b;
+    }
+
+        .schedule-section-title i {
+            color: #198b7c;
+        }
+
+    .appointment-count {
+        padding: 6px 10px;
+        background: #eaf7f5;
+        border-radius: 20px;
+        color: #198b7c;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+
+    /* =========================================
+           SCHEDULE LIST
+        ========================================= */
+
+    .schedule-list {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .schedule-card {
+        border: 1px solid #e8ebf2;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+
+    /* =========================================
+           TIME HEADER
+        ========================================= */
+
+    .schedule-time {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 16px;
+        background: #f7fafc;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .time-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #eaf7f5;
+        color: #198b7c;
+    }
+
+    .time-text {
+        font-size: 14px;
+        font-weight: 800;
+        color: #344054;
+    }
+
+
+    /* =========================================
+           TABLE
+        ========================================= */
+
+    .patient-table-header {
+        display: grid;
+        grid-template-columns: minmax(180px, 1.5fr) 140px 170px 170px;
+        gap: 12px;
+        padding: 10px 18px;
+        background: #fafbfc;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        color: #98a2b3;
+    }
+
+    .patient-row {
+        display: grid;
+        grid-template-columns: minmax(180px, 1.5fr) 140px 170px 170px;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+        border-bottom: 1px solid #f0f1f4;
+        transition: .2s;
+    }
+
+        .patient-row:last-child {
+            border-bottom: none;
+        }
+
+        .patient-row:hover {
+            background: #fbfcfd;
+        }
+
+
+    /* =========================================
+           PATIENT
+        ========================================= */
+
+    .patient-main {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .patient-avatar {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #edf3f8;
+        color: #637381;
+        font-size: 15px;
+    }
+
+    .patient-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #344054;
+    }
+
+    .patient-value {
+        font-size: 13px;
+        color: #667085;
+    }
+
+
+    /* =========================================
+           STATUS
+        ========================================= */
+
+    .status-form {
+        margin: 0;
+    }
+
+    .status-select {
+        width: 100%;
+        max-width: 160px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid #e0e5ec;
+        background: white;
+        color: #344054;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        outline: none;
+    }
+
+        .status-select:hover {
+            border-color: #198b7c;
+        }
+
+        .status-select:focus {
+            border-color: #198b7c;
+            box-shadow: 0 0 0 3px rgba(25, 139, 124, .12);
+        }
+
+    .status-completed {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: #ecfdf3;
+        color: #067647;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+
+    /* =========================================
+           EMPTY
+        ========================================= */
+
+    .empty-card {
+        padding: 70px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        background: #eaf7f5;
+        color: #198b7c;
+        font-size: 25px;
+    }
+
+    .empty-card h3 {
+        margin: 0 0 7px;
+        font-size: 16px;
+        color: #344054;
+    }
+
+    .empty-card p {
+        margin: 0;
+        font-size: 13px;
+        color: #98a2b3;
+    }
+
+
+    @@media (max-width: 1100px) {
+
+        .stat-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .patient-table-header {
+            display: none;
+        }
+
+        .patient-row {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media (max-width: 650px) {
+
+        .doctor-page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .date-box {
+            width: 100%;
+        }
+
+        .stat-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .patient-row {
+            grid-template-columns: 1fr;
+        }
+
+        .patient-value {
+            padding-left: 49px;
+        }
+
+        .status-select {
+            max-width: 100%;
+        }
+    }
+
+</style>
+
+
+<!-- =========================================
+     HEADER
+========================================= -->
+
+<div class="doctor-page-header">
+
+    <div class="page-title-area">
+
+        <div class="page-icon">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+
+        <div class="doctor-title">
+
+            <h1>Lịch khám của tôi</h1>
+
+            <p>
+
+                @bacSi?.HoTen
+
+                @if (bacSi?.ChuyenKhoa != null)
+                {
+                    <span>
+                        · @bacSi.ChuyenKhoa.TenChuyenKhoa
+                    </span>
+                }
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="date-box">
+
+        <div class="date-icon">
+            <i class="bi bi-calendar3"></i>
+        </div>
+
+        <div class="date-content">
+
+            <div class="date-label">
+                Ngày khám
+            </div>
+
+            <select id="dateSelector">
+
+                @if (ngayKham.Count == 0)
+                {
+                    <option>Chưa có lịch</option>
+                }
+                else
+                {
+                    @foreach (var ngay in ngayKham)
+                    {
+                        <option value="@ngay.ToString("yyyy-MM-dd")"
+                                selected="@(ngay == selectedDate)">
+
+                            @ngay.ToString("dd/MM/yyyy")
+
+                        </option>
+                    }
+                }
+
+            </select>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     THÔNG BÁO
+========================================= -->
+@if (TempData["ThongBao"] != null)
+{
+    <div class="doctor-alert doctor-alert-success">
+
+        <i class="bi bi-check-circle-fill"></i>
+
+        @TempData["ThongBao"]
+
+    </div>
+}
+
+@if (TempData["Loi"] != null)
+{
+    <div class="doctor-alert doctor-alert-error">
+
+        <i class="bi bi-exclamation-circle-fill"></i>
+
+        @TempData["Loi"]
+
+    </div>
+}
+
+
+<!-- =========================================
+     THỐNG KÊ
+========================================= -->
+
+<div class="stat-grid">
+
+    <div class="stat-card">
+
+        <div class="stat-icon total">
+            <i class="bi bi-calendar-event"></i>
+        </div>
+
+        <div>
+            <div class="stat-number">@tong</div>
+
+            <div class="stat-label">
+                Tổng lịch hẹn
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon waiting">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+
+        <div>
+            <div class="stat-number">@choKham</div>
+
+            <div class="stat-label">
+                Chờ khám
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon examining">
+            <i class="bi bi-heart-pulse"></i>
+        </div>
+
+        <div>
+            <div class="stat-number">@dangKham</div>
+
+            <div class="stat-label">
+                Đang khám
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon completed">
+            <i class="bi bi-check-circle"></i>
+        </div>
+
+        <div>
+            <div class="stat-number">@hoanThanh</div>
+
+            <div class="stat-label">
+                Hoàn thành
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     DANH SÁCH LỊCH HẸN
+========================================= -->
+
+<div class="schedule-section">
+
+    <div class="schedule-section-header">
+
+        <div class="schedule-section-title">
+
+            <i class="bi bi-list-check"></i>
+
+            Danh sách bệnh nhân
+
+        </div>
+
+        <div class="appointment-count">
+
+            @tong lịch hẹn
+
+        </div>
+
+    </div>
+
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-card">
+
+            <div class="empty-icon">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+
+            <h3>
+                Chưa có lịch hẹn
+            </h3>
+
+            <p>
+                Không có lịch hẹn trong ngày này.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="schedule-list">
+
+            @foreach (var group in Model
+                .Where(x => x.KhungGio != null)
+                .GroupBy(x => x.KhungGio!)
+                .OrderBy(x => x.Key.GioBatDau))
+            {
+                var khungGio = group.Key;
+
+                <div class="schedule-card">
+
+                    <div class="schedule-time">
+
+                        <div class="time-icon">
+                            <i class="bi bi-clock"></i>
+                        </div>
+
+                        <div class="time-text">
+
+                            @khungGio.GioBatDau.ToString("HH:mm")
+                            -
+                            @khungGio.GioKetThuc.ToString("HH:mm")
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="patient-table-header">
+
+                        <div>Bệnh nhân</div>
+
+                        <div>Ngày sinh</div>
+
+                        <div>Số điện thoại</div>
+
+                        <div>Trạng thái</div>
+
+                    </div>
+
+
+                    @foreach (var lich in group.OrderBy(x => x.ThoiGianDat))
+                    {
+                        <div class="patient-row">
+
+
+                            <!-- BỆNH NHÂN -->
+
+                            <div class="patient-main">
+
+                                <div class="patient-avatar">
+                                    <i class="bi bi-person"></i>
+                                </div>
+
+                                <div>
+
+                                    <div class="patient-name">
+
+                                        @(lich.BenhNhan?.HoTen
+                                            ?? "Không xác định")
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- NGÀY SINH -->
+
+                            <div class="patient-value">
+
+                                @(lich.BenhNhan?.NgaySinh
+                                    ?.ToString("dd/MM/yyyy")
+                                    ?? "--")
+
+                            </div>
+
+
+                            <!-- SỐ ĐIỆN THOẠI -->
+
+                            <div class="patient-value">
+
+                                @(lich.BenhNhan?.SoDienThoai
+                                    ?? "--")
+
+                            </div>
+
+
+                            <!-- TRẠNG THÁI -->
+
+                            <div>
+
+                                @if (lich.TrangThai == "HoanThanh")
+                                {
+                                    <!-- ĐÃ HOÀN THÀNH: GIỮ LẠI HIỂN THỊ -->
+
+                                    <span class="status-completed">
+
+                                        <i class="bi bi-check-circle-fill"></i>
+
+                                        Hoàn thành
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <!-- CHỜ KHÁM / ĐANG KHÁM -->
+
+                                    <form method="post"
+                                          asp-controller="Doctor"
+                                          asp-action="CapNhatTrangThai"
+                                          class="status-form">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="maLichHen"
+                                               value="@lich.MaLichHen" />
+
+                                        <input type="hidden"
+                                               name="ngay"
+                                               value="@selectedDate.ToString("yyyy-MM-dd")" />
+
+                                        <select name="trangThai"
+                                                class="status-select"
+                                                onchange="this.form.submit()">
+
+                                            @if (lich.TrangThai == "ChoKham")
+                                            {
+                                                <option value="ChoKham" selected>
+                                                    Chờ khám
+                                                </option>
+
+                                                <option value="DangKham">
+                                                    Đang khám
+                                                </option>
+                                            }
+                                            else if (lich.TrangThai == "DangKham")
+                                            {
+                                                <option value="DangKham" selected>
+                                                    Đang khám
+                                                </option>
+
+                                                <option value="HoanThanh">
+                                                    Hoàn thành
+                                                </option>
+                                            }
+
+                                        </select>
+
+                                    </form>
+                                }
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        // =========================================
+        // CHUYỂN NGÀY KHÁM
+        // =========================================
+
+        document
+            .getElementById("dateSelector")
+            ?.addEventListener(
+                "change",
+                function() {
+
+                    const ngay = this.value;
+
+                    if (!ngay) {
+                        return;
+                    }
+
+                    window.location.href =
+                        `/Doctor/Index?ngay=${ngay}`;
+
+                }
+            );
+
+
+        // =========================================
+        // TỰ ĐỘNG ẨN THÔNG BÁO
+        // =========================================
+
+        setTimeout(function() {
+
+            const alerts =
+                document.querySelectorAll(
+                    ".doctor-alert"
+                );
+
+            alerts.forEach(function(alert) {
+
+                alert.style.transition =
+                    "opacity .4s";
+
+                alert.style.opacity =
+                    "0";
+
+                setTimeout(function() {
+
+                    alert.remove();
+
+                }, 400);
+
+            });
+
+        }, 3500);
+
+    </script>
+
+}

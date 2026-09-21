@@ -1,0 +1,526 @@
+﻿@model PhongKhamDaKhoa.DTOs.Appointment.AppointmentCheckResult
+
+@{
+    ViewData["Title"] = "Gợi ý khung giờ khám";
+}
+
+<div class="page-header">
+    <h2>Gợi ý khung giờ khám</h2>
+
+    <p class="text-muted">
+        @if (Model.IsFull)
+        {
+            <span>
+                Khung giờ bạn chọn đã hết chỗ. Vui lòng chọn một khung giờ khác.
+            </span>
+        }
+        else
+        {
+            <span>
+                Khung giờ bạn chọn đang có tỷ lệ đăng ký cao. Bạn có thể giữ nguyên
+                hoặc chọn một khung giờ phù hợp khác.
+            </span>
+        }
+    </p>
+</div>
+
+<!-- ========================================================= -->
+<!-- THÔNG BÁO -->
+<!-- ========================================================= -->
+
+<div class="alert @(Model.IsFull ? "alert-danger" : "alert-warning")">
+    <i class="bi @(Model.IsFull ? "bi-exclamation-circle" : "bi-info-circle")"></i>
+    <strong>@Model.Message</strong>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- KHUNG GIỜ ĐANG CHỌN -->
+<!-- Chỉ hiển thị nếu khung giờ chưa đầy -->
+<!-- ========================================================= -->
+@if (!Model.IsFull)
+{
+    <div class="card mb-4 selected-card">
+
+        <div class="card-header selected-header">
+            <div>
+                <i class="bi bi-calendar-check"></i>
+                Khung giờ bạn đang chọn
+            </div>
+
+            <span class="badge bg-warning text-dark">
+                Đang được chọn
+            </span>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <div class="info-label">
+                        <i class="bi bi-person"></i>
+                        Bác sĩ
+                    </div>
+
+                    <div class="info-value">
+                        @Model.TenBacSi
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <div class="info-label">
+                        <i class="bi bi-hospital"></i>
+                        Chuyên khoa
+                    </div>
+
+                    <div class="info-value">
+                        @Model.TenChuyenKhoa
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <div class="info-label">
+                        <i class="bi bi-calendar3"></i>
+                        Ngày khám
+                    </div>
+
+                    <div class="info-value">
+                        @Model.NgayKham
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <div class="info-label">
+                        <i class="bi bi-clock"></i>
+                        Thời gian
+                    </div>
+
+                    <div class="info-value">
+                        @Model.GioBatDau.ToString("HH:mm")
+                        -
+                        @Model.GioKetThuc.ToString("HH:mm")
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+                    <span class="text-muted">
+                        Tình trạng khung giờ:
+                    </span>
+
+                    <strong class="text-warning">
+                        Sắp đầy
+                    </strong>
+                </div>
+
+                <!-- Giữ nguyên khung giờ ban đầu -->
+                <form asp-controller="Appointment"
+                      asp-action="Confirm"
+                      method="post">
+
+                    <input type="hidden"
+                           name="maKhungGio"
+                           value="@Model.MaKhungGio" />
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-check-circle"></i>
+                        Giữ khung giờ này
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+}
+
+
+<!-- ========================================================= -->
+<!-- KHUNG GIỜ GỢI Ý -->
+<!-- ========================================================= -->
+
+<div class="card">
+
+    <div class="card-header suggestion-header">
+
+        <div>
+            <i class="bi bi-calendar2-plus"></i>
+            Khung giờ được đề xuất
+        </div>
+
+        <span class="text-muted">
+            Cùng chuyên khoa
+        </span>
+
+    </div>
+
+
+    <div class="card-body">
+
+        @if (Model.Suggestions == null ||
+             Model.Suggestions.Count == 0)
+        {
+            <!-- Không còn khung giờ -->
+            <div class="empty-suggestion">
+
+                <i class="bi bi-calendar-x"></i>
+
+                <h5>
+                    Không còn khung giờ phù hợp
+                </h5>
+
+                <p class="text-muted">
+                    Hiện tại không còn khung giờ trống nào
+                    trong chuyên khoa bạn đã chọn.
+                </p>
+
+                <a asp-controller="Appointment"
+                   asp-action="Create"
+                   class="btn btn-outline-primary">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Chọn lại khung giờ
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <div class="row">
+
+                @foreach (var item in Model.Suggestions)
+                {
+                    var soChoConLai =
+                        item.SoSlotToiDa - item.SoSlotDaDat;
+
+                    <div class="col-md-6 mb-4">
+
+                        <div class="suggestion-card">
+
+                            <!-- HEADER -->
+                            <div class="suggestion-card-header">
+
+                                <div>
+                                    <i class="bi bi-person-circle"></i>
+
+                                    <strong>
+                                        @item.TenBacSi
+                                    </strong>
+                                </div>
+
+                                <span class="badge bg-success">
+                                    Còn @soChoConLai chỗ
+                                </span>
+
+                            </div>
+
+
+                            <!-- BODY -->
+                            <div class="suggestion-card-body">
+
+                                <div class="suggestion-info">
+
+                                    <div>
+                                        <i class="bi bi-hospital"></i>
+
+                                        <span>
+                                            @item.TenChuyenKhoa
+                                        </span>
+                                    </div>
+
+
+                                    <div>
+                                        <i class="bi bi-calendar3"></i>
+
+                                        <span>
+                                            @item.NgayKham
+                                        </span>
+                                    </div>
+
+
+                                    <div>
+                                        <i class="bi bi-clock"></i>
+
+                                        <span>
+                                            @item.GioBatDau.ToString("HH:mm")
+                                            -
+                                            @item.GioKetThuc.ToString("HH:mm")
+                                        </span>
+                                    </div>
+
+                                </div>
+
+
+                                <!-- SỐ CHỖ -->
+                                <div class="slot-info">
+
+                                    <div class="slot-text">
+
+                                        <i class="bi bi-people"></i>
+
+                                        <span>
+                                            Còn
+                                            <strong>
+                                                @soChoConLai
+                                            </strong>
+                                            /
+                                            @item.SoSlotToiDa
+                                            chỗ
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- CHỌN KHUNG GIỜ -->
+                                <form asp-controller="Appointment"
+                                      asp-action="Create"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="MaKhungGio"
+                                           value="@item.MaKhungGio" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-primary w-100">
+
+                                        <i class="bi bi-calendar-check"></i>
+                                        Chọn khung giờ này
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- QUAY LẠI -->
+<!-- ========================================================= -->
+
+<div class="mt-4">
+
+    <a asp-controller="Appointment"
+       asp-action="Create"
+       class="btn btn-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại chọn lịch
+
+    </a>
+
+</div>
+
+
+<style>
+
+    /* ================================
+           KHUNG CHÍNH
+           ================================= */
+
+    .selected-card,
+    .card {
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+        overflow: hidden;
+    }
+
+
+    /* ================================
+           KHUNG GIỜ ĐANG CHỌN
+           ================================= */
+
+    .selected-header {
+        background-color: #fff8e1;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+    }
+
+        .selected-header i {
+            margin-right: 8px;
+            color: #f0ad00;
+        }
+
+
+    /* ================================
+           HEADER GỢI Ý
+           ================================= */
+
+    .suggestion-header {
+        background-color: #f8f9fa;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+    }
+
+        .suggestion-header i {
+            color: #0d6efd;
+            margin-right: 8px;
+        }
+
+
+    /* ================================
+           THÔNG TIN
+           ================================= */
+
+    .info-label {
+        font-size: 13px;
+        color: #777;
+        margin-bottom: 5px;
+    }
+
+        .info-label i {
+            margin-right: 5px;
+            color: #0d6efd;
+        }
+
+    .info-value {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+
+    /* ================================
+           CARD GỢI Ý
+           ================================= */
+
+    .suggestion-card {
+        border: 1px solid #e3e7ed;
+        border-radius: 12px;
+        overflow: hidden;
+        height: 100%;
+        transition: 0.2s;
+        background-color: white;
+    }
+
+        .suggestion-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            border-color: #b8d4ff;
+        }
+
+
+    .suggestion-card-header {
+        padding: 14px 16px;
+        background-color: #f8fbff;
+        border-bottom: 1px solid #e5eaf0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .suggestion-card-header i {
+            color: #0d6efd;
+            margin-right: 6px;
+            font-size: 19px;
+        }
+
+
+    .suggestion-card-body {
+        padding: 17px;
+    }
+
+
+    /* ================================
+           THÔNG TIN LỊCH
+           ================================= */
+
+    .suggestion-info {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        margin-bottom: 15px;
+    }
+
+        .suggestion-info div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #444;
+        }
+
+        .suggestion-info i {
+            width: 20px;
+            text-align: center;
+            color: #0d6efd;
+        }
+
+
+    /* ================================
+           SỐ CHỖ
+           ================================= */
+
+    .slot-info {
+        background-color: #f1f9f3;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 15px;
+    }
+
+    .slot-text {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #198754;
+    }
+
+        .slot-text i {
+            font-size: 18px;
+        }
+
+
+    /* ================================
+           KHÔNG CÓ GỢI Ý
+           ================================= */
+
+    .empty-suggestion {
+        text-align: center;
+        padding: 35px 20px;
+    }
+
+        .empty-suggestion > i {
+            font-size: 50px;
+            color: #adb5bd;
+        }
+
+        .empty-suggestion h5 {
+            margin-top: 15px;
+        }
+
+</style>

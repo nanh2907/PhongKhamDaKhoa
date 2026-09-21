@@ -1,0 +1,1930 @@
+﻿@using PhongKhamDaKhoa.Models
+
+@{
+    ViewData["Title"] = "Khai báo khung giờ bác sĩ";
+    Layout = "~/Views/Shared/_ReceptionLayout.cshtml";
+
+    var bacSis = ViewBag.BacSis as List<BacSi>
+                  ?? new List<BacSi>();
+
+    var khungGioCanhBao =
+        ViewBag.KhungGioCanhBao as List<KhungGio>
+        ?? new List<KhungGio>();
+}
+
+<style>
+    .schedule-page {
+        padding: 28px 32px;
+        background: #f6f8fb;
+        min-height: calc(100vh - 70px);
+    }
+
+    .page-header {
+        margin-bottom: 24px;
+    }
+
+    .page-title h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .page-title p {
+        margin: 6px 0 0;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .card-header p {
+            margin: 5px 0 0;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+    .form-content {
+        padding: 22px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+        .form-group.full {
+            margin-bottom: 18px;
+        }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .form-control {
+        width: 100%;
+        height: 42px;
+        border: 1px solid #d9dee7;
+        border-radius: 9px;
+        padding: 0 12px;
+        font-size: 14px;
+        color: #374151;
+        background: #fff;
+        outline: none;
+        box-sizing: border-box;
+        transition: 0.2s;
+    }
+
+        .form-control:focus {
+            border-color: #4f8cff;
+            box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.10);
+        }
+
+    .time-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .btn-add {
+        width: 100%;
+        height: 44px;
+        border: none;
+        border-radius: 9px;
+        background: #2563eb;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .btn-add:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-add:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+    .table-card {
+        margin-top: 22px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .schedule-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .schedule-table th {
+            padding: 13px 16px;
+            background: #f8fafc;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .schedule-table td {
+            padding: 15px 16px;
+            border-top: 1px solid #edf0f3;
+            color: #374151;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+    .empty-state {
+        padding: 45px 20px;
+        text-align: center;
+        color: #9ca3af;
+    }
+
+    .empty-icon {
+        font-size: 34px;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    /* =========================
+           TRẠNG THÁI
+           ========================= */
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-normal {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-warning {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .status-full {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    /* =========================
+           BUTTON THAO TÁC
+           ========================= */
+
+    .action-group {
+        display: flex;
+        gap: 7px;
+    }
+
+    .btn-action {
+        border: none;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn-edit {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .btn-delete {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    /* =========================
+           CẢNH BÁO
+           ========================= */
+
+    .warning-card {
+        position: sticky;
+        top: 20px;
+    }
+
+    .warning-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .warning-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .warning-count {
+        min-width: 24px;
+        height: 24px;
+        padding: 0 7px;
+        border-radius: 20px;
+        background: #fee2e2;
+        color: #dc2626;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .warning-list {
+        padding: 10px;
+    }
+
+    .warning-item {
+        padding: 15px;
+        border-radius: 10px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        margin-bottom: 10px;
+    }
+
+        .warning-item:last-child {
+            margin-bottom: 0;
+        }
+
+    .warning-doctor {
+        font-size: 13px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 5px;
+    }
+
+    .warning-time {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 10px;
+    }
+
+    .progress-track {
+        height: 7px;
+        background: #e5e7eb;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 7px;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: #f97316;
+        border-radius: 10px;
+    }
+
+    .warning-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+    }
+
+    .warning-percent {
+        font-weight: 700;
+        color: #ea580c;
+    }
+
+    .warning-slot {
+        color: #6b7280;
+    }
+
+    .no-warning {
+        padding: 35px 18px;
+        text-align: center;
+        color: #9ca3af;
+    }
+
+    .no-warning-icon {
+        font-size: 30px;
+        margin-bottom: 8px;
+    }
+
+    .no-warning p {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    /* =========================
+           MODAL
+           ========================= */
+
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+    .modal {
+        width: 430px;
+        max-width: calc(100vw - 30px);
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #edf0f3;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 17px;
+            color: #1f2937;
+        }
+
+    .modal-close {
+        border: none;
+        background: transparent;
+        font-size: 22px;
+        cursor: pointer;
+        color: #6b7280;
+    }
+
+    .modal-body {
+        padding: 22px;
+    }
+
+    .modal-footer {
+        padding: 16px 22px;
+        border-top: 1px solid #edf0f3;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .btn-cancel {
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: #374151;
+        border-radius: 8px;
+        padding: 9px 15px;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        border: none;
+        background: #2563eb;
+        color: #fff;
+        border-radius: 8px;
+        padding: 9px 15px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    /* =========================
+           ALERT
+           ========================= */
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 9px;
+        margin-bottom: 18px;
+        font-size: 13px;
+    }
+
+    .alert-success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    @@media (max-width: 1000px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .warning-card {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .schedule-page {
+            padding: 20px 15px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<div class="schedule-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="page-header">
+
+        <div class="page-title">
+
+            <h1>
+                Khai báo khung giờ bác sĩ
+            </h1>
+
+            <p>
+                Thiết lập lịch khám và số lượng bệnh nhân tối đa
+                cho từng khung giờ.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         THÔNG BÁO
+         ===================================================== -->
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["ThongBao"]
+        </div>
+    }
+
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-error">
+            @TempData["Loi"]
+        </div>
+    }
+
+
+    <!-- =====================================================
+         CONTENT
+         ===================================================== -->
+
+    <div class="content-grid">
+
+        <!-- =================================================
+             CỘT TRÁI
+             ================================================= -->
+
+        <div>
+
+            <!-- =============================================
+                 FORM THÊM KHUNG GIỜ
+                 ============================================= -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <h2>
+                        Thông tin khung giờ
+                    </h2>
+
+                    <p>
+                        Chọn bác sĩ, ngày khám và thời gian cần khai báo.
+                    </p>
+
+                </div>
+
+
+                <div class="form-content">
+
+                    <!-- BÁC SĨ -->
+
+                    <div class="form-group full">
+
+                        <label class="form-label">
+                            Bác sĩ
+                        </label>
+
+                        <select id="maBacSi"
+                                class="form-control">
+
+                            <option value="">
+                                -- Chọn bác sĩ --
+                            </option>
+
+                            @foreach (var bacSi in bacSis)
+                            {
+                                <option value="@bacSi.MaBacSi"
+                                        selected="@(ViewBag.MaBacSi == bacSi.MaBacSi)">
+                                    @bacSi.HoTen
+
+                                    @if (bacSi.ChuyenKhoa != null)
+                                    {
+                                        <text>
+                                            - @bacSi.ChuyenKhoa.TenChuyenKhoa
+                                        </text>
+                                    }
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- NGÀY + SLOT -->
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label class="form-label">
+                                Ngày khám
+                            </label>
+
+                            <input type="date"
+                                   id="ngayKham"
+                                   class="form-control"
+                                   value="@(ViewBag.NgayKham != null
+                                       ? ((DateOnly)ViewBag.NgayKham).ToString("yyyy-MM-dd")
+                                       : DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd"))" />
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label class="form-label">
+                                Số slot tối đa
+                            </label>
+
+                            <input type="number"
+                                   id="soSlotToiDa"
+                                   class="form-control"
+                                   min="1"
+                                   value="10" />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- GIỜ -->
+
+                    <div class="form-group full">
+
+                        <label class="form-label">
+                            Thời gian khám
+                        </label>
+
+                        <div class="time-group">
+
+                            <input type="time"
+                                   id="gioBatDau"
+                                   class="form-control" />
+
+                            <input type="time"
+                                   id="gioKetThuc"
+                                   class="form-control" />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- BUTTON -->
+
+                    <button type="button"
+                            class="btn-add"
+                            id="btnThemKhungGio">
+
+                        + Thêm khung giờ
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 DANH SÁCH KHUNG GIỜ
+                 ============================================= -->
+
+            <div class="card table-card">
+
+                <div class="card-header">
+
+                    <h2>
+                        Danh sách khung giờ
+                    </h2>
+
+                    <p>
+                        Các khung giờ đã được khai báo.
+                    </p>
+
+                </div>
+
+
+                <div class="table-wrapper">
+
+                    <table class="schedule-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Ngày khám
+                                </th>
+
+                                <th>
+                                    Khung giờ
+                                </th>
+
+                                <th>
+                                    Số slot
+                                </th>
+
+                                <th>
+                                    Đã đặt
+                                </th>
+
+                                <th>
+                                    Tỷ lệ
+                                </th>
+
+                                <th>
+                                    Trạng thái
+                                </th>
+
+                                <th>
+                                    Thao tác
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="scheduleTableBody">
+
+                            <tr>
+
+                                <td colspan="7">
+
+                                    <div class="empty-state">
+
+                                        <div class="empty-icon">
+                                            🗓️
+                                        </div>
+
+                                        <p>
+                                            Chọn bác sĩ và ngày khám
+                                            để xem khung giờ.
+                                        </p>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             CỘT PHẢI - CẢNH BÁO
+             ================================================= -->
+
+        <div>
+
+            <div class="card warning-card">
+
+                <div class="warning-header">
+
+                    <div class="warning-title">
+                        ⚠️ Cảnh báo quá tải
+                    </div>
+
+                    <span class="warning-count"
+                          id="warningCount">
+                        @khungGioCanhBao.Count
+                    </span>
+
+                </div>
+
+
+                <div class="warning-list"
+                     id="warningList">
+
+                    @if (khungGioCanhBao.Count == 0)
+                    {
+                        <div class="no-warning">
+
+                            <div class="no-warning-icon">
+                                ✓
+                            </div>
+
+                            <p>
+                                Hiện chưa có khung giờ quá tải.
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var k in khungGioCanhBao)
+                        {
+                            decimal tyLe =
+                                k.SoSlotToiDa > 0
+                                ? (decimal)k.SoSlotDaDat /
+                                  k.SoSlotToiDa * 100
+                                : 0;
+
+                            <div class="warning-item">
+
+                                <div class="warning-doctor">
+                                    @(k.BacSi?.HoTen ?? "Không xác định")
+                                </div>
+
+                                <div class="warning-time">
+
+                                    @k.NgayKham.ToString("dd/MM/yyyy")
+                                    -
+                                    @k.GioBatDau.ToString("HH:mm")
+                                    →
+                                    @k.GioKetThuc.ToString("HH:mm")
+
+                                </div>
+
+                                <div class="progress-track">
+
+                                    <div class="progress-bar"
+                                         style="width:@Math.Min(tyLe, 100)%">
+                                    </div>
+
+                                </div>
+
+                                <div class="warning-info">
+
+                                    <span class="warning-percent">
+                                        @tyLe.ToString("0")%
+                                    </span>
+
+                                    <span class="warning-slot">
+                                        @k.SoSlotDaDat/@k.SoSlotToiDa
+                                    </span>
+
+                                </div>
+
+                            </div>
+                        }
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     MODAL SỬA KHUNG GIỜ
+     ========================================================= -->
+
+<div class="modal-overlay"
+     id="editModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h3>
+                Sửa khung giờ
+            </h3>
+
+            <button type="button"
+                    class="modal-close"
+                    onclick="closeEditModal()">
+                ×
+            </button>
+
+        </div>
+
+
+        <form method="post"
+              action="/Reception/EditTimeslot">
+
+            @Html.AntiForgeryToken()
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="editMaKhungGio"
+                       name="maKhungGio" />
+
+
+                <div class="form-group"
+                     style="margin-bottom:15px;">
+
+                    <label class="form-label">
+                        Giờ bắt đầu
+                    </label>
+
+                    <input type="time"
+                           id="editGioBatDau"
+                           name="gioBatDau"
+                           class="form-control"
+                           required />
+
+                </div>
+
+
+                <div class="form-group"
+                     style="margin-bottom:15px;">
+
+                    <label class="form-label">
+                        Giờ kết thúc
+                    </label>
+
+                    <input type="time"
+                           id="editGioKetThuc"
+                           name="gioKetThuc"
+                           class="form-control"
+                           required />
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label class="form-label">
+                        Số slot tối đa
+                    </label>
+
+                    <input type="number"
+                           id="editSoSlotToiDa"
+                           name="soSlotToiDa"
+                           class="form-control"
+                           min="1"
+                           required />
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-cancel"
+                        onclick="closeEditModal()">
+
+                    Hủy
+
+                </button>
+
+                <button type="submit"
+                        class="btn-save">
+
+                    Lưu thay đổi
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        // =========================================================
+        // ELEMENT
+        // =========================================================
+
+        const maBacSi =
+            document.getElementById("maBacSi");
+
+        const ngayKham =
+            document.getElementById("ngayKham");
+
+        const btnThemKhungGio =
+            document.getElementById("btnThemKhungGio");
+
+        const tableBody =
+            document.getElementById("scheduleTableBody");
+
+        const editModal =
+            document.getElementById("editModal");
+
+
+        // =========================================================
+        // KHỞI TẠO
+        // =========================================================
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function() {
+
+                // ---------------------------------------------
+                // Ngày mặc định = hôm nay
+                // ---------------------------------------------
+
+                const today = new Date();
+
+                const year =
+                    today.getFullYear();
+
+                const month =
+                    String(
+                        today.getMonth() + 1
+                    ).padStart(2, "0");
+
+                const day =
+                    String(
+                        today.getDate()
+                    ).padStart(2, "0");
+
+                const todayString =
+                    `${year}-${month}-${day}`;
+
+
+                // Nếu URL không có ngày
+                // thì lấy hôm nay
+
+                if (!ngayKham.value) {
+
+                    ngayKham.value =
+                        todayString;
+
+                }
+
+
+                // ---------------------------------------------
+                // Nếu URL có maBacSi + ngayKham
+                // thì tự động load dữ liệu
+                // ---------------------------------------------
+
+                const params =
+                    new URLSearchParams(
+                        window.location.search
+                    );
+
+                const urlMaBacSi =
+                    params.get("maBacSi");
+
+                const urlNgayKham =
+                    params.get("ngayKham");
+
+
+                if (urlMaBacSi) {
+
+                    maBacSi.value =
+                        urlMaBacSi;
+
+                }
+
+                if (urlNgayKham) {
+
+                    ngayKham.value =
+                        urlNgayKham;
+
+                }
+
+
+                if (
+                    maBacSi.value &&
+                    ngayKham.value
+                ) {
+
+                    loadKhungGio();
+
+                }
+
+            }
+        );
+
+
+        // =========================================================
+        // KHI CHỌN BÁC SĨ
+        // =========================================================
+
+        maBacSi.addEventListener(
+            "change",
+            function() {
+
+                loadKhungGio();
+
+            }
+        );
+
+
+        // =========================================================
+        // KHI CHỌN NGÀY
+        // =========================================================
+
+        ngayKham.addEventListener(
+            "change",
+            function() {
+
+                loadKhungGio();
+
+            }
+        );
+
+
+        // =========================================================
+        // LOAD KHUNG GIỜ
+        // =========================================================
+
+        function loadKhungGio() {
+
+            const bacSi =
+                maBacSi.value;
+
+            const ngay =
+                ngayKham.value;
+
+
+            // ---------------------------------------------
+            // Chưa chọn đủ thông tin
+            // ---------------------------------------------
+
+            if (!bacSi || !ngay) {
+
+                tableBody.innerHTML = `
+                            <tr>
+                                <td colspan="7">
+
+                                    <div class="empty-state">
+
+                                        <div class="empty-icon">
+                                            🗓️
+                                        </div>
+
+                                        <p>
+                                            Chọn bác sĩ và ngày khám
+                                            để xem khung giờ.
+                                        </p>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        `;
+
+                return;
+            }
+
+
+            // ---------------------------------------------
+            // Loading
+            // ---------------------------------------------
+
+            tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7">
+
+                                <div class="empty-state">
+
+                                    <div class="empty-icon">
+                                        ⏳
+                                    </div>
+
+                                    <p>
+                                        Đang tải danh sách khung giờ...
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+                    `;
+
+
+            // ---------------------------------------------
+            // Gọi API
+            // ---------------------------------------------
+
+            const url =
+                `/Reception/GetTimeslots` +
+                `?maBacSi=${encodeURIComponent(bacSi)}` +
+                `&ngayKham=${encodeURIComponent(ngay)}`;
+
+
+            fetch(url)
+                .then(response => {
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            "Không thể tải dữ liệu."
+                        );
+
+                    }
+
+                    return response.json();
+
+                })
+                .then(result => {
+
+                    if (!result.success) {
+
+                        tableBody.innerHTML = `
+                                    <tr>
+                                        <td colspan="7">
+
+                                            <div class="empty-state">
+
+                                                <div class="empty-icon">
+                                                    ⚠️
+                                                </div>
+
+                                                <p>
+                                                    ${escapeHtml(
+                            result.message ||
+                            "Không thể tải dữ liệu."
+                        )}
+                                                </p>
+
+                                            </div>
+
+                                        </td>
+                                    </tr>
+                                `;
+
+                        return;
+                    }
+
+
+                    renderTable(
+                        result.data
+                    );
+
+                })
+                .catch(error => {
+
+                    console.error(error);
+
+                    tableBody.innerHTML = `
+                                <tr>
+                                    <td colspan="7">
+
+                                        <div class="empty-state">
+
+                                            <div class="empty-icon">
+                                                ⚠️
+                                            </div>
+
+                                            <p>
+                                                Không thể tải danh sách khung giờ.
+                                            </p>
+
+                                        </div>
+
+                                    </td>
+                                </tr>
+                            `;
+
+                });
+
+        }
+
+
+        // =========================================================
+        // HIỂN THỊ BẢNG
+        // =========================================================
+
+        function renderTable(data) {
+
+            if (
+                !data ||
+                data.length === 0
+            ) {
+
+                tableBody.innerHTML = `
+                            <tr>
+                                <td colspan="7">
+
+                                    <div class="empty-state">
+
+                                        <div class="empty-icon">
+                                            📭
+                                        </div>
+
+                                        <p>
+                                            Chưa có khung giờ nào
+                                            cho ngày này.
+                                        </p>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        `;
+
+                return;
+            }
+
+
+            tableBody.innerHTML = "";
+
+
+            data.forEach(k => {
+
+                // -----------------------------------------
+                // Tính tỷ lệ đặt
+                // -----------------------------------------
+
+                const tyLe =
+                    k.soSlotToiDa > 0
+                        ? (
+                            k.soSlotDaDat /
+                            k.soSlotToiDa
+                        ) * 100
+                        : 0;
+
+
+                // -----------------------------------------
+                // Trạng thái
+                // -----------------------------------------
+
+                let statusClass =
+                    "status-normal";
+
+                let statusText =
+                    "Còn chỗ";
+
+
+                if (tyLe >= 100) {
+
+                    statusClass =
+                        "status-full";
+
+                    statusText =
+                        "Đã đầy";
+
+                }
+                else if (tyLe >= 80) {
+
+                    statusClass =
+                        "status-warning";
+
+                    statusText =
+                        "Sắp đầy";
+
+                }
+
+
+                // -----------------------------------------
+                // Tạo row
+                // -----------------------------------------
+
+                const row =
+                    document.createElement("tr");
+
+
+                row.innerHTML = `
+
+                            <td>
+                                ${formatDate(k.ngayKham)}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(k.gioBatDau)}
+                                -
+                                ${escapeHtml(k.gioKetThuc)}
+                            </td>
+
+                            <td>
+                                ${k.soSlotToiDa}
+                            </td>
+
+                            <td>
+                                ${k.soSlotDaDat}
+                            </td>
+
+                            <td>
+                                ${tyLe.toFixed(0)}%
+                            </td>
+
+                            <td>
+
+                                <span class="status ${statusClass}">
+                                    ${statusText}
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <div class="action-group">
+
+                                    <button
+                                        type="button"
+                                        class="btn-action btn-edit"
+                                        onclick="openEditModal(
+                                            ${k.maKhungGio},
+                                            '${escapeJs(k.gioBatDau)}',
+                                            '${escapeJs(k.gioKetThuc)}',
+                                            ${k.soSlotToiDa}
+                                        )">
+
+                                        Sửa
+
+                                    </button>
+
+
+                                    <form
+                                        method="post"
+                                        action="/Reception/DeleteTimeslot"
+                                        style="display:inline;"
+                                        onsubmit="return confirmDelete();">
+
+                                        <input
+                                            type="hidden"
+                                            name="__RequestVerificationToken"
+                                            value="${getAntiForgeryToken()}" />
+
+                                        <input
+                                            type="hidden"
+                                            name="maKhungGio"
+                                            value="${k.maKhungGio}" />
+
+                                        <button
+                                            type="submit"
+                                            class="btn-action btn-delete">
+
+                                            Xóa
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        `;
+
+
+                tableBody.appendChild(row);
+
+            });
+
+        }
+
+
+        // =========================================================
+        // FORMAT DATE
+        // =========================================================
+
+        function formatDate(dateString) {
+
+            if (!dateString) {
+
+                return "";
+
+            }
+
+
+            const parts =
+                dateString.split("-");
+
+
+            if (parts.length !== 3) {
+
+                return dateString;
+
+            }
+
+
+            return `
+                        ${parts[2]}/
+                        ${parts[1]}/
+                        ${parts[0]}
+                    `;
+
+        }
+
+
+        // =========================================================
+        // ESCAPE HTML
+        // =========================================================
+
+        function escapeHtml(value) {
+
+            if (
+                value === null ||
+                value === undefined
+            ) {
+
+                return "";
+
+            }
+
+
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+
+        }
+
+
+        // =========================================================
+        // ESCAPE JAVASCRIPT
+        // =========================================================
+
+        function escapeJs(value) {
+
+            if (
+                value === null ||
+                value === undefined
+            ) {
+
+                return "";
+
+            }
+
+
+            return String(value)
+                .replace(/\\/g, "\\\\")
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '\\"');
+
+        }
+
+
+        // =========================================================
+        // LẤY ANTI FORGERY TOKEN
+        // =========================================================
+
+        function getAntiForgeryToken() {
+
+            const token =
+                document.querySelector(
+                    'input[name="__RequestVerificationToken"]'
+                );
+
+
+            if (!token) {
+
+                console.error(
+                    "Không tìm thấy AntiForgeryToken."
+                );
+
+                return "";
+
+            }
+
+
+            return token.value;
+
+        }
+
+
+        // =========================================================
+        // THÊM KHUNG GIỜ
+        // =========================================================
+
+        btnThemKhungGio.addEventListener(
+            "click",
+            function() {
+
+                const bacSi =
+                    maBacSi.value;
+
+                const ngay =
+                    ngayKham.value;
+
+                const gioBatDau =
+                    document.getElementById(
+                        "gioBatDau"
+                    ).value;
+
+                const gioKetThuc =
+                    document.getElementById(
+                        "gioKetThuc"
+                    ).value;
+
+                const soSlot =
+                    document.getElementById(
+                        "soSlotToiDa"
+                    ).value;
+
+
+                // -----------------------------------------
+                // VALIDATE BÁC SĨ
+                // -----------------------------------------
+
+                if (!bacSi) {
+
+                    alert(
+                        "Vui lòng chọn bác sĩ."
+                    );
+
+                    return;
+
+                }
+
+
+                // -----------------------------------------
+                // VALIDATE NGÀY
+                // -----------------------------------------
+
+                if (!ngay) {
+
+                    alert(
+                        "Vui lòng chọn ngày khám."
+                    );
+
+                    return;
+
+                }
+
+
+                // -----------------------------------------
+                // VALIDATE THỜI GIAN
+                // -----------------------------------------
+
+                if (
+                    !gioBatDau ||
+                    !gioKetThuc
+                ) {
+
+                    alert(
+                        "Vui lòng nhập đầy đủ thời gian."
+                    );
+
+                    return;
+
+                }
+
+
+                if (
+                    gioKetThuc <=
+                    gioBatDau
+                ) {
+
+                    alert(
+                        "Giờ kết thúc phải lớn hơn giờ bắt đầu."
+                    );
+
+                    return;
+
+                }
+
+
+                // -----------------------------------------
+                // VALIDATE SLOT
+                // -----------------------------------------
+
+                if (
+                    !soSlot ||
+                    Number(soSlot) <= 0
+                ) {
+
+                    alert(
+                        "Số slot tối đa phải lớn hơn 0."
+                    );
+
+                    return;
+
+                }
+
+
+                // -----------------------------------------
+                // TẠO FORM POST
+                // -----------------------------------------
+
+                const form =
+                    document.createElement("form");
+
+
+                form.method =
+                    "POST";
+
+
+                form.action =
+                    "/Reception/CreateTimeslot";
+
+
+                // -----------------------------------------
+                // AntiForgeryToken
+                // -----------------------------------------
+
+                const token =
+                    document.querySelector(
+                        'input[name="__RequestVerificationToken"]'
+                    );
+
+
+                if (!token) {
+
+                    alert(
+                        "Không tìm thấy mã bảo mật của biểu mẫu."
+                    );
+
+                    return;
+
+                }
+
+
+                const tokenInput =
+                    document.createElement("input");
+
+
+                tokenInput.type =
+                    "hidden";
+
+                tokenInput.name =
+                    "__RequestVerificationToken";
+
+                tokenInput.value =
+                    token.value;
+
+
+                form.appendChild(
+                    tokenInput
+                );
+
+
+                // -----------------------------------------
+                // DỮ LIỆU
+                // -----------------------------------------
+
+                addHiddenInput(
+                    form,
+                    "maBacSi",
+                    bacSi
+                );
+
+
+                addHiddenInput(
+                    form,
+                    "ngayKham",
+                    ngay
+                );
+
+
+                addHiddenInput(
+                    form,
+                    "gioBatDau",
+                    gioBatDau
+                );
+
+
+                addHiddenInput(
+                    form,
+                    "gioKetThuc",
+                    gioKetThuc
+                );
+
+
+                addHiddenInput(
+                    form,
+                    "soSlotToiDa",
+                    soSlot
+                );
+
+
+                document.body.appendChild(
+                    form
+                );
+
+
+                form.submit();
+
+            }
+        );
+
+
+        // =========================================================
+        // TẠO HIDDEN INPUT
+        // =========================================================
+
+        function addHiddenInput(
+            form,
+            name,
+            value
+        ) {
+
+            const input =
+                document.createElement("input");
+
+
+            input.type =
+                "hidden";
+
+
+            input.name =
+                name;
+
+
+            input.value =
+                value;
+
+
+            form.appendChild(
+                input
+            );
+
+        }
+
+
+        // =========================================================
+        // MỞ MODAL SỬA
+        // =========================================================
+
+        function openEditModal(
+            maKhungGio,
+            gioBatDau,
+            gioKetThuc,
+            soSlotToiDa
+        ) {
+
+            document.getElementById(
+                "editMaKhungGio"
+            ).value =
+                maKhungGio;
+
+
+            document.getElementById(
+                "editGioBatDau"
+            ).value =
+                gioBatDau;
+
+
+            document.getElementById(
+                "editGioKetThuc"
+            ).value =
+                gioKetThuc;
+
+
+            document.getElementById(
+                "editSoSlotToiDa"
+            ).value =
+                soSlotToiDa;
+
+
+            editModal.classList.add(
+                "show"
+            );
+
+        }
+
+
+        // =========================================================
+        // ĐÓNG MODAL
+        // =========================================================
+
+        function closeEditModal() {
+
+            editModal.classList.remove(
+                "show"
+            );
+
+        }
+
+
+        // =========================================================
+        // CLICK RA NGOÀI MODAL
+        // =========================================================
+
+        editModal.addEventListener(
+            "click",
+            function(event) {
+
+                if (
+                    event.target ===
+                    editModal
+                ) {
+
+                    closeEditModal();
+
+                }
+
+            }
+        );
+
+
+        // =========================================================
+        // ESC ĐỂ ĐÓNG MODAL
+        // =========================================================
+
+        document.addEventListener(
+            "keydown",
+            function(event) {
+
+                if (
+                    event.key === "Escape" &&
+                    editModal.classList.contains("show")
+                ) {
+
+                    closeEditModal();
+
+                }
+
+            }
+        );
+
+
+        // =========================================================
+        // XÁC NHẬN XÓA
+        // =========================================================
+
+        function confirmDelete() {
+
+            return confirm(
+                "Bạn có chắc muốn xóa khung giờ này không?"
+            );
+
+        }
+
+    </script>
+
+}

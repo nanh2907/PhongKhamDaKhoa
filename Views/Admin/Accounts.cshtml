@@ -1,0 +1,668 @@
+﻿@model List<PhongKhamDaKhoa.DTOs.Admin.AdminAccountDto>
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="account-page">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-people-fill header-icon"></i> Quản lý tài khoản</h2>
+            <p>Quản lý tài khoản bệnh nhân, bác sĩ và nhân sự</p>
+        </div>
+
+        <a asp-controller="Admin" asp-action="CreateAccount" class="btn btn-primary btn-add">
+            <i class="bi bi-plus-lg"></i>
+            Thêm tài khoản
+        </a>
+    </div>
+
+    <!-- THÔNG BÁO THÀNH CÔNG -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <i class="bi bi-check-circle"></i>
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <!-- THẺ TỔNG QUAN -->
+    <div class="stat-strip">
+        <div class="stat-chip chip-total">
+            <i class="bi bi-people"></i>
+            <div>
+                <div class="stat-number">@Model.Count</div>
+                <div class="stat-label">Tổng tài khoản</div>
+            </div>
+        </div>
+        <div class="stat-chip chip-patient">
+            <i class="bi bi-person-heart"></i>
+            <div>
+                <div class="stat-number">@Model.Count(a => a.LoaiTaiKhoan == "Bệnh nhân")</div>
+                <div class="stat-label">Bệnh nhân</div>
+            </div>
+        </div>
+        <div class="stat-chip chip-doctor">
+            <i class="bi bi-heart-pulse"></i>
+            <div>
+                <div class="stat-number">@Model.Count(a => a.LoaiTaiKhoan == "Bác sĩ")</div>
+                <div class="stat-label">Bác sĩ</div>
+            </div>
+        </div>
+        <div class="stat-chip chip-staff">
+            <i class="bi bi-briefcase"></i>
+            <div>
+                <div class="stat-number">@Model.Count(a => a.LoaiTaiKhoan == "Nhân sự")</div>
+                <div class="stat-label">Nhân sự</div>
+            </div>
+        </div>
+        <div class="stat-chip chip-active">
+            <i class="bi bi-check-circle"></i>
+            <div>
+                <div class="stat-number">@Model.Count(a => a.TrangThai == "Hoạt động")</div>
+                <div class="stat-label">Đang hoạt động</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BỘ LỌC -->
+    <div class="filter-card">
+        <div class="filter-title"><i class="bi bi-funnel"></i> Bộ lọc</div>
+
+        <form asp-controller="Admin" asp-action="Accounts" method="get">
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <label class="form-label">Loại tài khoản</label>
+                    <select name="loaiTaiKhoan" class="form-select">
+                        <option value="TatCa">Tất cả</option>
+                        <option value="Bệnh nhân" selected="@(ViewBag.LoaiTaiKhoan == "Bệnh nhân")">Bệnh nhân</option>
+                        <option value="Bác sĩ" selected="@(ViewBag.LoaiTaiKhoan == "Bác sĩ")">Bác sĩ</option>
+                        <option value="Nhân sự" selected="@(ViewBag.LoaiTaiKhoan == "Nhân sự")">Nhân sự</option>
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label">Tìm kiếm</label>
+                    <div class="input-group search-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="search" value="@ViewBag.Search" class="form-control"
+                               placeholder="Tên đăng nhập hoặc họ tên..." />
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Trạng thái</label>
+                    <select name="trangThai" class="form-select">
+                        <option value="TatCa">Tất cả</option>
+                        <option value="Hoạt động" selected="@(ViewBag.TrangThai == "Hoạt động")">Hoạt động</option>
+                        <option value="Khóa" selected="@(ViewBag.TrangThai == "Khóa")">Khóa</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-search w-100">
+                        <i class="bi bi-search"></i> Tìm kiếm
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- DANH SÁCH -->
+    <div class="table-card">
+        <div class="table-header">
+            <h5><i class="bi bi-list-ul"></i> Danh sách tài khoản</h5>
+            <span class="account-count">@Model.Count tài khoản</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table account-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th>Tài khoản</th>
+                        <th>Loại tài khoản</th>
+                        <th>Số điện thoại</th>
+                        <th>Trạng thái</th>
+                        <th style="width: 140px;">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int stt = 1;
+                        foreach (var account in Model)
+                        {
+                            string mauAvatar = account.LoaiTaiKhoan switch
+                            {
+                                "Bệnh nhân" => "avatar-patient",
+                                "Bác sĩ" => "avatar-doctor",
+                                "Nhân sự" => "avatar-staff",
+                                _ => "avatar-default"
+                            };
+                            string chuDau = !string.IsNullOrEmpty(account.HoTen)
+                                ? account.HoTen.Trim().Split(' ').Last().Substring(0, 1).ToUpper()
+                                : "?";
+
+                            <tr>
+                                <td class="text-muted">@stt</td>
+
+                                <td>
+                                    <div class="account-cell">
+                                        <div class="avatar-circle @mauAvatar">@chuDau</div>
+                                        <div>
+                                            <div class="account-name">@account.HoTen</div>
+                                            <div class="account-username">@@@account.TenDangNhap</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @if (account.LoaiTaiKhoan == "Bệnh nhân")
+                                    {
+                                        <span class="badge badge-patient"><i class="bi bi-person-heart"></i> Bệnh nhân</span>
+                                    }
+                                    else if (account.LoaiTaiKhoan == "Bác sĩ")
+                                    {
+                                        <span class="badge badge-doctor"><i class="bi bi-heart-pulse"></i> Bác sĩ</span>
+                                    }
+                                    else if (account.LoaiTaiKhoan == "Nhân sự")
+                                    {
+                                        <span class="badge badge-staff"><i class="bi bi-briefcase"></i> Nhân sự</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-default">@account.LoaiTaiKhoan</span>
+                                    }
+                                </td>
+
+                                <td>@(account.SoDienThoai ?? "—")</td>
+
+                                <td>
+                                    @if (account.TrangThai == "Hoạt động")
+                                    {
+                                        <span class="status-pill status-active"><i class="bi bi-dot"></i> Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-pill status-locked"><i class="bi bi-dot"></i> Khóa</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Admin"
+                                       asp-action="EditAccount"
+                                       asp-route-id="@account.MaTaiKhoan"
+                                       class="btn btn-icon btn-icon-edit"
+                                       title="Sửa">
+
+                                        <i class="bi bi-pencil"></i>
+
+                                    </a>
+
+
+                                    <form asp-controller="Admin"
+                                          asp-action="DeleteAccount"
+                                          asp-route-id="@account.MaTaiKhoan"
+                                          method="post"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa tài khoản này không?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-icon btn-icon-delete"
+                                                title="Xóa">
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </button>
+
+                                    </form>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="empty-data">
+                                <i class="bi bi-person-x"></i>
+                                <div>Chưa có dữ liệu tài khoản</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<style>
+
+    .account-page {
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    /* HEADER */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+        .page-header h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    .header-icon {
+        background: linear-gradient(135deg, #4f8cff, #6f5cff);
+        color: white;
+        padding: 8px;
+        border-radius: 10px;
+        font-size: 18px;
+    }
+
+    .page-header p {
+        margin: 6px 0 0 46px;
+        color: #8b93a1;
+        font-size: 14px;
+    }
+
+    .btn-add {
+        background: linear-gradient(135deg, #4f8cff, #6f5cff);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-weight: 600;
+        box-shadow: 0 4px 14px rgba(79, 140, 255, 0.35);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+        .btn-add:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(79, 140, 255, 0.45);
+        }
+
+    /* STAT STRIP */
+    .stat-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .stat-chip {
+        flex: 1 1 180px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: white;
+        border-radius: 14px;
+        padding: 14px 18px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border-left: 4px solid transparent;
+    }
+
+        .stat-chip i {
+            font-size: 22px;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    .stat-number {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1f2937;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #8b93a1;
+        margin-top: 4px;
+    }
+
+    .chip-total {
+        border-color: #6f5cff;
+    }
+
+        .chip-total i {
+            background: #ece9ff;
+            color: #6f5cff;
+        }
+
+    .chip-patient {
+        border-color: #378adb;
+    }
+
+        .chip-patient i {
+            background: #e2f0fc;
+            color: #378adb;
+        }
+
+    .chip-doctor {
+        border-color: #34b26b;
+    }
+
+        .chip-doctor i {
+            background: #e2f7ea;
+            color: #34b26b;
+        }
+
+    .chip-staff {
+        border-color: #ef9f27;
+    }
+
+        .chip-staff i {
+            background: #fdf1de;
+            color: #ef9f27;
+        }
+
+    .chip-active {
+        border-color: #22c55e;
+    }
+
+        .chip-active i {
+            background: #e3f9ea;
+            color: #22c55e;
+        }
+
+    /* FILTER */
+    .filter-card {
+        background: white;
+        padding: 20px;
+        border-radius: 14px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-title {
+        font-weight: 700;
+        color: #4f8cff;
+        font-size: 14px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .form-select, .form-control {
+        border-radius: 9px;
+        border: 1px solid #e5e7eb;
+    }
+
+        .form-select:focus, .form-control:focus {
+            border-color: #4f8cff;
+            box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.15);
+        }
+
+    .search-group .input-group-text {
+        background: #f4f6fb;
+        border-right: none;
+        border-radius: 9px 0 0 9px;
+        color: #4f8cff;
+    }
+
+    .search-group .form-control {
+        border-left: none;
+        border-radius: 0 9px 9px 0;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #4f8cff, #6f5cff);
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            color: white;
+            opacity: 0.92;
+        }
+
+    /* TABLE */
+    .table-card {
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 20px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .table-header h5 {
+            margin: 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1f2937;
+        }
+
+    .account-count {
+        color: #8b93a1;
+        font-size: 13px;
+        background: #f4f6fb;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-weight: 600;
+    }
+
+    .account-table {
+        margin: 0;
+    }
+
+        .account-table thead {
+            background-color: #f8f9fc;
+        }
+
+        .account-table th {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding: 14px;
+            white-space: nowrap;
+            border-bottom: 1px solid #eee;
+        }
+
+        .account-table td {
+            padding: 12px 14px;
+            vertical-align: middle;
+            font-size: 14px;
+            border-bottom: 1px solid #f4f4f4;
+        }
+
+        .account-table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+            .account-table tbody tr:hover {
+                background-color: #f8fbff;
+            }
+
+    /* ACCOUNT CELL */
+    .account-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .avatar-circle {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .avatar-patient {
+        background: linear-gradient(135deg, #378adb, #5aa8f0);
+    }
+
+    .avatar-doctor {
+        background: linear-gradient(135deg, #34b26b, #5fd191);
+    }
+
+    .avatar-staff {
+        background: linear-gradient(135deg, #ef9f27, #f7c15f);
+    }
+
+    .avatar-default {
+        background: linear-gradient(135deg, #9ca3af, #c2c7cf);
+    }
+
+    .account-name {
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .account-username {
+        font-size: 12px;
+        color: #9ca3af;
+    }
+
+    /* BADGE */
+    .badge {
+        font-weight: 600;
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .badge-patient {
+        background: #e2f0fc;
+        color: #378adb;
+    }
+
+    .badge-doctor {
+        background: #e2f7ea;
+        color: #34b26b;
+    }
+
+    .badge-staff {
+        background: #fdf1de;
+        color: #ef9f27;
+    }
+
+    .badge-default {
+        background: #eee;
+        color: #666;
+    }
+
+    /* STATUS PILL */
+    .status-pill {
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 5px 12px 5px 6px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .status-pill i {
+            font-size: 20px;
+        }
+
+    .status-active {
+        background: #e3f9ea;
+        color: #22c55e;
+    }
+
+    .status-locked {
+        background: #fdeaea;
+        color: #e24b4a;
+    }
+
+    /* ACTION ICON BUTTONS */
+    .btn-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        margin-right: 6px;
+        transition: transform 0.15s ease;
+    }
+
+        .btn-icon:hover {
+            transform: translateY(-1px);
+        }
+
+    .btn-icon-edit {
+        background: #e2f0fc;
+        color: #378adb;
+    }
+
+    .btn-icon-delete {
+        background: #fdeaea;
+        color: #e24b4a;
+    }
+
+    /* EMPTY */
+    .empty-data {
+        text-align: center;
+        padding: 60px !important;
+        color: #999;
+    }
+
+        .empty-data i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+</style>
