@@ -1,95 +1,78 @@
-# PhongKhamDaKhoa
+# Outpatient Appointment Booking System (PhongKhamDaKhoa)
 
-Hệ thống quản lý phòng khám đa khoa — hỗ trợ đặt lịch khám, quản lý bác sĩ, chuyên khoa, khung giờ khám, thông báo và thống kê quản trị. Xây dựng trên **ASP.NET Core MVC** kết hợp **Web API**, sử dụng **Entity Framework Core** với **SQL Server**.
+A web system that helps small and medium-sized clinics manage outpatient appointments. This was my major project in Management Information Systems at Ho Chi Minh City Open University (2026).
 
-## Công nghệ sử dụng
+## Problem
 
-- ASP.NET Core (MVC + Web API)
-- Entity Framework Core (Code First + Migrations)
-- SQL Server / LocalDB
-- Swagger (API documentation)
-- Session-based authentication
+Booking by phone, at the front desk or in spreadsheets leads to double-booking, peak-hour overload, missed appointments and limited data for management.
 
-## Cấu trúc thư mục
+I compared BookingCare, YouMed and Medpro. From their public versions and documents, I did not find a clear mechanism for suggesting time slots from occupancy data or warning a single clinic about overload.
 
-```
-PhongKhamDaKhoa/
-├── API/              # Các endpoint Web API
-├── Controllers/       # Controller cho phần MVC (giao diện web)
-├── Data/              # ApplicationDbContext, DbInitializer (seed dữ liệu)
-├── DTOs/              # Data Transfer Objects dùng cho API
-├── Migrations/        # EF Core Migrations
-├── Models/            # Các entity: TaiKhoan, BenhNhan, BacSi, LichHen, KhungGio,...
-├── Services/          # Business logic: AppointmentService, DoctorService,...
-├── Views/             # Razor Views cho MVC
-├── wwwroot/           # Static files (css, js, images)
-├── Program.cs
-├── appsettings.json
-└── appsettings.Development.json
-```
+## Users
 
-## Chức năng chính
+| Role | Main tasks |
+|---|---|
+| Patient | Register, book, view and cancel appointments, receive notifications |
+| Receptionist | Look up and check in patients, record no-shows, manage time slots |
+| Doctor | View the patient list, update examination status |
+| Administrator | Manage accounts and settings, view statistics |
 
-- Đăng nhập/quản lý tài khoản theo vai trò: Bệnh nhân, Bác sĩ, Nhân sự
-- Quản lý hồ sơ bệnh nhân, bác sĩ, chuyên khoa
-- Quản lý khung giờ khám và đặt lịch hẹn
-- Sinh thông báo khi lịch hẹn thay đổi trạng thái
-- Thống kê & cấu hình hệ thống cho quản trị viên
-- Web API riêng (có Swagger UI) phục vụ tích hợp/kiểm thử
+## Business analysis and design
 
-## Yêu cầu môi trường
+- 13 business rules and 11 use cases
+- Activity and sequence diagrams, including the appointment status lifecycle
+- 9-table database design
+- 16 functional test cases, all recorded as passed
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
-- SQL Server hoặc SQL Server LocalDB
-- Visual Studio 2022 / VS Code
+Key rules include blocking double-booking, warning when a slot reaches the configured threshold (default 80%), suggesting slots with the lowest occupancy and enforcing a cancellation deadline.
 
-## Hướng dẫn cài đặt & chạy
+### Use case diagram
+![Use case diagram](docs/use-case.png)
 
-1. **Clone project**
+### Booking activity diagram
+![Booking activity diagram](docs/activity-booking.png)
+
+### Entity relationship diagram
+![Entity relationship diagram](docs/erd.png)
+
+## Screenshots
+
+### Alternative slot suggestions
+![Slot suggestion screen](docs/slot-suggestion.png)
+
+### Booking statistics (sample data)
+![Statistics screen](docs/statistics.png)
+
+## Technology
+
+ASP.NET Core MVC and Web API (.NET 10), Entity Framework Core (Code First), SQL Server / LocalDB, Bootstrap, JavaScript, Chart.js, Swagger. The code is organized into Controller, Service and Data layers.
+
+## Getting started
+
+Requirements: .NET 10 SDK, SQL Server or LocalDB, and an IDE such as Visual Studio or VS Code.
+
 ```bash
-   git clone https://github.com/nanh2907/PhongKhamDaKhoa.git
-   cd PhongKhamDaKhoa
+git clone https://github.com/nanh2907/PhongKhamDaKhoa.git
+cd PhongKhamDaKhoa
 ```
 
-2. **Cấu hình chuỗi kết nối database**
+Set `ConnectionStrings:DefaultConnection` in `appsettings.json` for your machine, for example:
 
-   Mở file `appsettings.json` và sửa lại `ConnectionStrings:DefaultConnection` cho phù hợp với máy của bạn, ví dụ dùng LocalDB:
 ```json
-   "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=PhongKhamDB;Trusted_Connection=True;MultipleActiveResultSets=true"
+"DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=PhongKhamDB;Trusted_Connection=True;MultipleActiveResultSets=true"
 ```
 
-3. **Khôi phục package**
+Then run:
+
 ```bash
-   dotnet restore
+dotnet tool install --global dotnet-ef   # if not installed
+dotnet restore
+dotnet ef database update
+dotnet run
 ```
 
-4. **Tạo database bằng Migrations**
-```bash
-   dotnet ef database update
-```
-   > Nếu chưa cài EF Core CLI: `dotnet tool install --global dotnet-ef`
+Sample data is seeded at startup. Check `Properties/launchSettings.json` for the local URL. In the Development environment, Swagger is available at `/swagger`.
 
-5. **Chạy project**
-```bash
-   dotnet run
-```
-   Ứng dụng sẽ tự động seed dữ liệu mẫu khi khởi động (xem `DbInitializer` trong `Program.cs`).
+## Future work
 
-6. **Truy cập**
-   - Giao diện web: `https://localhost:7005/`
-   - Swagger UI (API): `https://localhost:7005/swagger`
-
-   > Cổng thực tế có thể khác trên máy bạn — kiểm tra tại `Properties/launchSettings.json` (mục `applicationUrl`), hoặc để Visual Studio tự mở đúng port khi bấm Run.
-
-## Lưu ý
-
-- File `bin/`, `obj/`, `.vs/` đã được loại bỏ khỏi repo (xem `.gitignore`), sẽ tự sinh lại khi build.
-- Database không được đính kèm trong repo — dữ liệu mẫu được seed tự động qua `DbInitializer` khi chạy lần đầu.
-
-## Đóng góp
-
-Pull request và issue report đều được hoan nghênh.
-
-## License
-
-MIT (hoặc điều chỉnh theo yêu cầu của bạn).
+Add automated tests for the key business rules: double-booking, occupancy rate, slot suggestion and cancellation deadline.
